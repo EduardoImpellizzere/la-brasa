@@ -45,6 +45,8 @@ export default function ParticipanteForm({ id, participante }) {
       <div className={styles.inlineRow}>
         <input
           className={styles.input}
+          required
+          maxLength={120}
           value={nombre}
           placeholder={participante ? "" : "Nombre de quien se suma"}
           onChange={(e) => setNombre(e.target.value)}

@@ -49,6 +49,15 @@ export default function TransporteForm({ id, participantes = [], registro }) {
     }
   }
 
+  if (participantes.length === 0) {
+    return (
+      <p className={styles.aviso}>
+        Para organizar el transporte primero agregá participantes en{" "}
+        <a href={`/asado/${id}/editar`}>Editar asado</a>.
+      </p>
+    );
+  }
+
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.field}>
@@ -112,7 +121,9 @@ export default function TransporteForm({ id, participantes = [], registro }) {
             <input
               className={styles.input}
               type="number"
+              required
               min="0"
+              max="50"
               step="1"
               value={form.lugaresDisponibles}
               onChange={(e) =>

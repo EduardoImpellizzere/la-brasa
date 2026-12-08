@@ -64,3 +64,12 @@
 .btnPrimary:hover {
   opacity: 0.88;
 }
+
+.aviso {
+  font-size: var(--text-base);
+  color: var(--text2);
+}
+
+.aviso a {
+  color: var(--ember);
+}

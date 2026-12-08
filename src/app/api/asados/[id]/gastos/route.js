@@ -1,37 +1,33 @@
 import sql from "@/lib/db";
+import { errorResponse, existeAsado, ruta } from "@/lib/api";
+import { validarGasto } from "@/lib/validaciones";
 
-export async function POST(request, context) {
-  const { id } = await context.params;
-  const { quien, descripcion, monto } = await request.json();
-
-  try {
-    const [gasto] = await sql`
-      INSERT INTO gastos (asado_id, quien, descripcion, monto)
-      VALUES (${id}, ${quien}, ${descripcion}, ${monto})
-      RETURNING *
-    `;
-    return Response.json(gasto, { status: 201 });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+export const POST = ruta(async ({ params: { id }, body }) => {
+  const { datos, error } = validarGasto(body);
+  if (error) return errorResponse(error, 400);
+  if (!(await existeAsado(sql, id))) {
+    return errorResponse("Asado no encontrado", 404);
   }
-}
 
-export async function GET(_, context) {
-  const { id } = await context.params;
+  const [gasto] = await sql`
+    INSERT INTO gastos ${sql({ ...datos, asado_id: id })} RETURNING *
+  `;
+  return Response.json(gasto, { status: 201 });
+});
 
-  try {
-    const expenses = await sql`SELECT * FROM gastos WHERE asado_id = ${id} ORDER BY creado_en`;
-    const [{ count }] =
-      await sql`SELECT COUNT(*) FROM participantes WHERE asado_id = ${id}`;
+export const GET = ruta(async ({ params: { id } }) => {
+  const expenses = await sql`
+    SELECT * FROM gastos WHERE asado_id = ${id} ORDER BY creado_en
+  `;
+  const [{ count }] = await sql`
+    SELECT COUNT(*) FROM participantes WHERE asado_id = ${id}
+  `;
 
-    const totalCost = expenses.reduce((total, e) => total + Number(e.monto), 0);
-    const sharePerPerson = count > 0 ? totalCost / Number(count) : 0;
+  const totalCost = expenses.reduce((total, e) => total + Number(e.monto), 0);
+  const sharePerPerson = count > 0 ? totalCost / Number(count) : 0;
 
-    return Response.json(
-      { expenses, summary: { totalCost, sharePerPerson } },
-      { status: 200 },
-    );
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
-  }
-}
+  return Response.json(
+    { expenses, summary: { totalCost, sharePerPerson } },
+    { status: 200 },
+  );
+});

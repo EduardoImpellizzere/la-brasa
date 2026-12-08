@@ -50,6 +50,9 @@ export default function ItemForm({ id, participantes = [], item }) {
         <label className={styles.label}>Cosa:</label>
         <input
           className={styles.input}
+          required
+          maxLength={120}
+          placeholder="Ej: Carbón"
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
         />

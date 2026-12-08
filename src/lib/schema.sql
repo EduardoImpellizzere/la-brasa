@@ -46,3 +46,7 @@ CREATE TABLE
         lugares_disponibles INTEGER,
         creado_en TIMESTAMP DEFAULT NOW ()
     );
+
+-- Un mismo nombre no puede repetirse dentro de un asado (sin importar mayúsculas)
+CREATE UNIQUE INDEX IF NOT EXISTS participantes_asado_nombre_unico
+    ON participantes (asado_id, LOWER(nombre));

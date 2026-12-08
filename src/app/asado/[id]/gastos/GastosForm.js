@@ -11,7 +11,7 @@ function formInicial(gasto, participantes) {
   return {
     quien: gasto?.quien ?? participantes[0] ?? "",
     descripcion: gasto?.descripcion ?? "",
-    monto: gasto ? Number(gasto.monto) : 0,
+    monto: gasto ? String(Number(gasto.monto)) : "",
   };
 }
 
@@ -29,9 +29,15 @@ export default function GastosForm({ id, participantes = [], gasto }) {
 
     try {
       if (gasto) {
-        await enviarJson(`/api/asados/${id}/gastos/${gasto.id}`, "PATCH", form);
+        await enviarJson(`/api/asados/${id}/gastos/${gasto.id}`, "PATCH", {
+          ...form,
+          monto: Number(form.monto),
+        });
       } else {
-        await enviarJson(`/api/asados/${id}/gastos`, "POST", form);
+        await enviarJson(`/api/asados/${id}/gastos`, "POST", {
+          ...form,
+          monto: Number(form.monto),
+        });
         setForm(formInicial(null, participantes));
       }
       router.refresh();
@@ -41,6 +47,15 @@ export default function GastosForm({ id, participantes = [], gasto }) {
     } finally {
       setGuardando(false);
     }
+  }
+
+  if (participantes.length === 0) {
+    return (
+      <p className={styles.aviso}>
+        Para cargar gastos primero agregá participantes en{" "}
+        <a href={`/asado/${id}/editar`}>Editar asado</a>.
+      </p>
+    );
   }
 
   return (
@@ -65,10 +80,12 @@ export default function GastosForm({ id, participantes = [], gasto }) {
         <input
           className={styles.input}
           type="number"
-          min="0"
+          required
+          min="0.01"
           step="0.01"
+          placeholder="0.00"
           value={form.monto}
-          onChange={(e) => setForm({ ...form, monto: Number(e.target.value) })}
+          onChange={(e) => setForm({ ...form, monto: e.target.value })}
         />
       </div>
 
@@ -76,6 +93,8 @@ export default function GastosForm({ id, participantes = [], gasto }) {
         <label className={styles.label}>En que?</label>
         <input
           className={styles.input}
+          maxLength={120}
+          placeholder="Ej: Carne"
           value={form.descripcion}
           onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
         />

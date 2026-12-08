@@ -62,6 +62,9 @@ export default function NuevoAsadoForm() {
         <label className={styles.label}>¿Cual es la ocasión?</label>
         <input
           className={styles.input}
+          required
+          maxLength={120}
+          placeholder="Ej: Cumple de Juan"
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
         />
@@ -118,6 +121,8 @@ export default function NuevoAsadoForm() {
         <div className={styles.participantRow}>
           <input
             className={styles.input}
+            maxLength={120}
+            placeholder="Nombre y Enter"
             value={newParticipant}
             onChange={(e) => setNewParticipant(e.target.value)}
             onKeyDown={(e) => {

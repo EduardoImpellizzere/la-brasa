@@ -47,6 +47,9 @@ export default function AsadoDatosForm({ asado }) {
         <label className={styles.label}>¿Cual es la ocasión?</label>
         <input
           className={styles.input}
+          required
+          maxLength={120}
+          placeholder="Ej: Cumple de Juan"
           value={form.nombre}
           onChange={(e) => cambiar("nombre", e.target.value)}
         />

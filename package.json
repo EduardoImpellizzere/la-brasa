@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "migrate": "node --env-file=.env.local src/lib/migrate.js"
+    "migrate": "node --env-file=.env.local src/lib/migrate.js",
+    "limpiar": "node --env-file=.env.local src/lib/limpiar-datos.js"
   },
   "dependencies": {
     "lucide-react": "^0.575.0",
