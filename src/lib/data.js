@@ -9,23 +9,38 @@
 import { cache } from "react";
 import { connection } from "next/server";
 import sql from "./db";
-import { esUuid } from "./api";
+import { esUuid } from "./ids";
+import { getAcceso, getTokensInvitacion, getUsuario } from "./acceso";
 
+// Los asados que puede ver quien está mirando: los suyos (si está
+// logueado) y los que le compartieron por link. es_dueno dice cuáles son suyos.
 export const getAsados = cache(async () => {
   await connection();
+  const [usuario, tokens] = await Promise.all([
+    getUsuario(),
+    getTokensInvitacion(),
+  ]);
+  if (!usuario && tokens.length === 0) return [];
+
+  const usuarioId = usuario?.id ?? null;
   return sql`
     SELECT a.*,
+      (a.creado_por IS NOT NULL AND a.creado_por = ${usuarioId}) AS es_dueno,
       (SELECT COUNT(*) FROM participantes p WHERE p.asado_id = a.id)::int
         AS total_participantes
     FROM asados a
+    WHERE (a.creado_por IS NOT NULL AND a.creado_por = ${usuarioId})
+       OR a.token_compartir = ANY(${tokens})
     ORDER BY a.creado_en DESC
   `;
 });
 
-// El asado con la lista de nombres de participantes, o null si no existe
+// El asado con la lista de nombres de participantes y el acceso de quien
+// mira ("dueno" o "invitado"), o null si no existe o no tiene permiso
 export const getAsado = cache(async (id) => {
   await connection();
-  if (!esUuid(id)) return null;
+  const acceso = await getAcceso(id);
+  if (!acceso) return null;
 
   const [asado] = await sql`SELECT * FROM asados WHERE id = ${id}`;
   if (!asado) return null;
@@ -33,7 +48,11 @@ export const getAsado = cache(async (id) => {
   const participantes = await sql`
     SELECT nombre FROM participantes WHERE asado_id = ${id} ORDER BY nombre
   `;
-  return { ...asado, participantes: participantes.map((p) => p.nombre) };
+  return {
+    ...asado,
+    acceso,
+    participantes: participantes.map((p) => p.nombre),
+  };
 });
 
 export const existeAsado = cache(async (id) => {

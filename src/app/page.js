@@ -7,6 +7,11 @@ import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import NuevoAsadoForm from "./NuevoAsadoForm";
 import { getAsados } from "@/lib/data";
+import { getUsuario } from "@/lib/acceso";
+import { googleConfigurado } from "@/lib/auth";
+import LoginButton from "@/components/LoginButton";
+import UserMenu from "@/components/UserMenu";
+import { Notice } from "@/components/ui";
 import styles from "./page.module.css";
 
 // Próximos (y sin fecha) primero, del más cercano al más lejano;
@@ -35,7 +40,12 @@ function AsadoCard({ asado }) {
     <Link href={`/asado/${asado.id}`} className={styles.asadoCard}>
       <div className={styles.asadoCardHeader}>
         <span className={styles.asadoNombre}>{asado.nombre}</span>
-        {estado && <ChipByState state={chipState} label={estado.label} />}
+        <span className={styles.chips}>
+          {!asado.es_dueno && (
+            <ChipByState state="pendiente" label="Compartido" />
+          )}
+          {estado && <ChipByState state={chipState} label={estado.label} />}
+        </span>
       </div>
       <div className={styles.asadoMeta}>
         <span>
@@ -72,34 +82,76 @@ function ListaAsados({ titulo, asados }) {
   );
 }
 
-export default async function Page() {
-  const asados = await getAsados();
+export default async function Page({ searchParams }) {
+  const [asados, usuario, { invitacion }] = await Promise.all([
+    getAsados(),
+    getUsuario(),
+    searchParams,
+  ]);
   const { proximos, pasados } = agruparAsados(asados);
   const hayAsados = asados.length > 0;
 
+  const avisoInvitacion = invitacion === "invalida" && (
+    <Notice>
+      Ese link para compartir ya no funciona: puede que lo hayan cambiado.
+      Pedile uno nuevo a quien organiza.
+    </Notice>
+  );
+
+  // Columna derecha: crear asado si está logueado, si no, invitar a entrar
+  const panel = usuario ? (
+    <>
+      <PageHeader eyebrow="Nuevo asado" title="Planificá tu asado" />
+      <NuevoAsadoForm />
+    </>
+  ) : (
+    <div className={styles.bienvenida}>
+      <PageHeader
+        eyebrow="Organizá tus asados"
+        title="Quién va, quién lleva qué y quién le debe a quién"
+      />
+      <p className={styles.bienvenidaTexto}>
+        Entrá con tu cuenta de Google para crear asados y compartirlos con tus
+        amigos. Ellos no necesitan cuenta: les mandás un link y listo.
+      </p>
+      <LoginButton habilitado={googleConfigurado} />
+    </div>
+  );
+
   return (
     <div className={styles.screen}>
-      <div className={styles.logo}>
-        <div className={styles.logoIcon}>
-          <Image src="/logo.svg" alt="La Brasa logo" width={60} height={60} />
+      <header className={styles.topbar}>
+        <div className={styles.logo}>
+          <div className={styles.logoIcon}>
+            <Image src="/logo.svg" alt="La Brasa logo" width={60} height={60} />
+          </div>
+          <div className={styles.logoText}>
+            La<span>Brasa</span>
+          </div>
         </div>
-        <div className={styles.logoText}>
-          La<span>Brasa</span>
-        </div>
-      </div>
+        {usuario && (
+          <div className={styles.usuario}>
+            <UserMenu usuario={usuario} />
+          </div>
+        )}
+      </header>
 
       <div className={hayAsados ? styles.grid : styles.container}>
         {hayAsados && (
           <div>
-            <PageHeader eyebrow="Tus asados" title="Elegí un asado" />
+            {avisoInvitacion}
+            <PageHeader
+              eyebrow={usuario ? "Tus asados" : "Te compartieron"}
+              title="Elegí un asado"
+            />
             <ListaAsados titulo="Próximos" asados={proximos} />
             <ListaAsados titulo="Pasados" asados={pasados} />
           </div>
         )}
 
         <div className={hayAsados ? styles.formCard : undefined}>
-          <PageHeader eyebrow="Nuevo asado" title="Planificá tu asado" />
-          <NuevoAsadoForm />
+          {!hayAsados && avisoInvitacion}
+          {panel}
         </div>
       </div>
     </div>

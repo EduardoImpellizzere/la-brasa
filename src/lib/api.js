@@ -1,11 +1,9 @@
 // Helpers compartidos por las rutas de la API
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { esUuid } from "./ids";
+import { getAcceso, getUsuario } from "./acceso";
 
-export function esUuid(valor) {
-  return typeof valor === "string" && UUID_RE.test(valor);
-}
+export { esUuid };
 
 export function errorResponse(mensaje, status) {
   return Response.json({ error: mensaje }, { status });
@@ -28,9 +26,15 @@ export async function leerJson(request) {
   }
 }
 
-// Envuelve un handler de ruta: valida que los params sean UUIDs (404 si no),
-// parsea el body en POST/PATCH (400 si no es JSON) y atrapa errores (500).
-export function ruta(handler) {
+// Envuelve un handler de ruta:
+// - params que no son UUID → 404
+// - body JSON en POST/PATCH (400 si no lo es)
+// - permisos según `acceso`:
+//     "usuario"  → tiene que estar logueado (401 si no)
+//     "invitado" → dueño del asado o invitado por link (404 si no)
+//     "dueno"    → solo el dueño (403 para invitados, 404 para el resto)
+// - errores inesperados → 500 genérico (y el detalle en el log del server)
+export function ruta(handler, { acceso = "invitado" } = {}) {
   return async (request, context) => {
     const params = (await context?.params) ?? {};
     if (Object.values(params).some((v) => !esUuid(v))) {
@@ -44,7 +48,25 @@ export function ruta(handler) {
     }
 
     try {
-      return await handler({ params, body, request });
+      const usuario = await getUsuario();
+
+      if (acceso === "usuario" && !usuario) {
+        return errorResponse("Tenés que entrar con Google", 401);
+      }
+
+      let rol = null;
+      if (acceso === "invitado" || acceso === "dueno") {
+        rol = await getAcceso(params.id);
+        if (!rol) return errorResponse("No encontrado", 404);
+        if (acceso === "dueno" && rol !== "dueno") {
+          return errorResponse(
+            "Solo quien organiza el asado puede hacer esto",
+            403,
+          );
+        }
+      }
+
+      return await handler({ params, body, request, usuario, rol });
     } catch (error) {
       // Violación de índice único (ej: participante repetido)
       if (error.code === "23505") {

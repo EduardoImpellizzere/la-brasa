@@ -2,13 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAsado } from "@/lib/data";
+import { getUsuario } from "@/lib/acceso";
+import { googleConfigurado } from "@/lib/auth";
+import UserMenu from "@/components/UserMenu";
+import LoginButton from "@/components/LoginButton";
 import styles from "./layout.module.css";
 
 export default async function Layout({ children, params }) {
   const { id } = await params;
 
-  // Cubre todas las páginas del asado: id inválido o inexistente → 404
-  if (!(await getAsado(id))) notFound();
+  // Cubre todas las páginas del asado: id inválido, inexistente o sin
+  // permiso → 404
+  const [asado, usuario] = await Promise.all([getAsado(id), getUsuario()]);
+  if (!asado) notFound();
+  const esDueno = asado.acceso === "dueno";
 
   return (
     <div className={styles.layout}>
@@ -46,9 +53,11 @@ export default async function Layout({ children, params }) {
           <Link className={styles.navLink} href={`/asado/${id}/transporte`}>
             Transporte
           </Link>
-          <Link className={styles.navLink} href={`/asado/${id}/editar`}>
-            Editar asado
-          </Link>
+          {esDueno && (
+            <Link className={styles.navLink} href={`/asado/${id}/editar`}>
+              Editar y compartir
+            </Link>
+          )}
 
           <span className={styles.navLabel}>Herramientas</span>
           <Link className={styles.navLink} href={`/asado/${id}/calculadora`}>
@@ -58,6 +67,22 @@ export default async function Layout({ children, params }) {
             Guía de cortes
           </Link>
         </nav>
+
+        <div className={styles.cuenta}>
+          {usuario ? (
+            <UserMenu usuario={usuario} />
+          ) : (
+            <>
+              <p className={styles.invitado}>
+                Estás como invitado. Entrá para organizar tus propios asados.
+              </p>
+              <LoginButton
+                habilitado={googleConfigurado}
+                volverA={`/asado/${id}`}
+              />
+            </>
+          )}
+        </div>
       </aside>
 
       <main className={styles.main}>{children}</main>

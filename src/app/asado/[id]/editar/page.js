@@ -5,23 +5,34 @@ import { Avatar, List, Meta, RowInfo, Section } from "@/components/ui";
 import AsadoDatosForm from "./AsadoDatosForm";
 import ParticipanteForm from "./ParticipanteForm";
 import BorrarAsado from "./BorrarAsado";
+import CompartirLink from "./CompartirLink";
+import { getUrlBase } from "@/lib/url";
 import { getAsado, getParticipantes } from "@/lib/data";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [dataAsado, participantes] = await Promise.all([
+  const [dataAsado, participantes, urlBase] = await Promise.all([
     getAsado(id),
     getParticipantes(id),
+    getUrlBase(),
   ]);
-  if (!dataAsado) notFound();
+  // Solo el dueño edita: para los invitados esta página no existe
+  if (!dataAsado || dataAsado.acceso !== "dueno") notFound();
 
   return (
     <>
-      <PageHeader eyebrow={dataAsado.nombre} title="Editar asado" />
+      <PageHeader eyebrow={dataAsado.nombre} title="Editar y compartir" />
 
       <div className={styles.content}>
+        <Section title="Compartir con amigos">
+          <CompartirLink
+            id={id}
+            link={`${urlBase}/invitacion/${dataAsado.token_compartir}`}
+          />
+        </Section>
+
         <Section title="Datos">
           <AsadoDatosForm asado={dataAsado} />
         </Section>

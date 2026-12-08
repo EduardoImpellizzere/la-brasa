@@ -39,6 +39,7 @@ export default async function Page({ params }) {
     getTransporte(id),
   ]);
   if (!dataAsado) notFound();
+  const esDueno = dataAsado.acceso === "dueno";
 
   const totalPersonas = dataAsado.participantes.length;
   const totalGastosCargados = dataGastos.expenses.length;
@@ -191,9 +192,9 @@ export default async function Page({ params }) {
                 <TextLink href={mapsUrl} external>
                   Abrir en Maps
                 </TextLink>
-              ) : (
+              ) : esDueno ? (
                 <TextLink href={`/asado/${id}/editar`}>Agregar lugar</TextLink>
-              )
+              ) : null
             }
           >
             <Meta as="div">
@@ -203,7 +204,11 @@ export default async function Page({ params }) {
 
           <Section
             title="Participantes"
-            aside={<TextLink href={`/asado/${id}/editar`}>+ Agregar</TextLink>}
+            aside={
+              esDueno ? (
+                <TextLink href={`/asado/${id}/editar`}>+ Agregar</TextLink>
+              ) : null
+            }
           >
             {totalPersonas === 0 ? (
               <Empty>Todavía no hay nadie anotado.</Empty>

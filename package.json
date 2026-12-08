@@ -8,11 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "migrate": "node --env-file=.env.local src/lib/migrate.js",
-    "limpiar": "node --env-file=.env.local src/lib/limpiar-datos.js"
+    "limpiar": "node --env-file=.env.local src/lib/limpiar-datos.js",
+    "asignar-asados": "node --env-file=.env.local src/lib/asignar-asados.js"
   },
   "dependencies": {
+    "better-auth": "^1.7.30",
     "lucide-react": "^0.575.0",
     "next": "16.1.6",
+    "pg": "^8.23.1",
     "postgres": "^3.4.8",
     "react": "19.2.3",
     "react-dom": "19.2.3"

@@ -6,7 +6,8 @@ carne comprar.
 
 ## Qué se puede hacer
 
-- **Mis asados**: lista de próximos y pasados, y formulario para crear uno nuevo.
+- **Mis asados**: los asados que organizás y los que te compartieron, y
+  formulario para crear uno nuevo.
 - **Resumen**: personas, gasto total, kg de carne, progreso de los items,
   ubicación (con link a Google Maps) y qué lleva cada participante.
 - **Quién lleva qué**: items asignados a cada persona, con estado
@@ -15,17 +16,34 @@ carne comprar.
   cantidad de transferencias.
 - **Transporte**: quién maneja, con cuántos lugares, y quién necesita que
   lo lleven.
-- **Editar asado**: datos, participantes (agregar, renombrar, sacar) y
-  borrar el asado completo.
+- **Editar y compartir**: link para invitar amigos, datos, participantes
+  (agregar, renombrar, sacar) y borrar el asado completo.
 - **Calculadora** de kg por tipo de asado y **Guía de cortes**.
 
 Todo se puede editar y borrar desde la fila correspondiente.
+
+## Cuentas y permisos
+
+- **Quien organiza** entra con su cuenta de Google. Cada asado que crea queda
+  a su nombre.
+- **Los amigos** no necesitan cuenta: entran con el link de *Editar y
+  compartir* (`/invitacion/<token>`). El link queda guardado en una cookie de
+  su navegador y desde ahí ven el asado en *Mis asados*.
+- **Solo quien organiza** puede cambiar los datos y los participantes, borrar
+  el asado y generar un link nuevo (el anterior deja de funcionar).
+- **Cualquiera con el link** puede ver todo y cargar o editar items, gastos y
+  transporte.
+
+Los permisos se chequean en `lib/acceso.js` (`getAcceso` devuelve `"dueno"`,
+`"invitado"` o `null`) y cada ruta de la API declara el nivel que pide en
+`ruta(handler, { acceso })`.
 
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router) con React 19
 - PostgreSQL (pensado para [Neon](https://neon.tech) / Vercel Postgres)
   con el cliente [`postgres`](https://github.com/porsager/postgres)
+- [Better Auth](https://better-auth.com) para entrar con Google
 - CSS Modules + componentes propios en `src/components/ui`
 - Íconos de [lucide-react](https://lucide.dev)
 
@@ -39,19 +57,29 @@ Requisitos: Node 20+ y pnpm.
    pnpm install
    ```
 
-2. Crear `.env.local` con la conexión a la base (con SSL):
+2. Copiar `.env.example` a `.env.local` y completarlo. `POSTGRES_URL` y
+   `BETTER_AUTH_SECRET` son obligatorias; sin las de Google la app anda, pero
+   nadie puede entrar para crear asados.
 
-   ```bash
-   POSTGRES_URL=postgres://usuario:password@host/base?sslmode=require
+3. Para entrar con Google, crear las credenciales en
+   [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
+   *Crear credenciales → ID de cliente de OAuth → Aplicación web*, con este URI
+   de redireccionamiento autorizado:
+
+   ```
+   http://localhost:3000/api/auth/callback/google
    ```
 
-3. Crear las tablas (se puede correr varias veces, no pisa nada):
+   (en producción, el mismo camino con el dominio real). Pegar el ID y el
+   secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+
+4. Crear las tablas (se puede correr varias veces, no pisa nada):
 
    ```bash
    pnpm migrate
    ```
 
-4. Levantar el servidor de desarrollo y abrir http://localhost:3000:
+5. Levantar el servidor de desarrollo y abrir http://localhost:3000:
 
    ```bash
    pnpm dev
@@ -64,8 +92,9 @@ Requisitos: Node 20+ y pnpm.
 | `pnpm dev` | Servidor de desarrollo |
 | `pnpm build` / `pnpm start` | Build de producción y servidor |
 | `pnpm lint` | ESLint |
-| `pnpm migrate` | Aplica `src/lib/schema.sql` a la base |
+| `pnpm migrate` | Crea las tablas de Better Auth y aplica `src/lib/schema.sql` |
 | `pnpm limpiar` | Muestra textos con espacios de más y participantes repetidos en los datos cargados. Con `pnpm limpiar --aplicar` los corrige |
+| `pnpm asignar-asados <email>` | Muestra los asados sin dueño (los de antes de las cuentas). Con `--aplicar` se los asigna a ese usuario, que tiene que haber entrado una vez con Google |
 
 ## Estructura
 
@@ -73,17 +102,22 @@ Requisitos: Node 20+ y pnpm.
 src/
   app/
     page.js                 Mis asados + crear asado
+    invitacion/[token]/     Link para compartir: guarda la invitación y
+                            redirige al asado
     asado/[id]/             Páginas de un asado (resumen, items, gastos,
                             transporte, editar, calculadora, cortes)
     api/asados/...          API REST que usan los formularios
+    api/auth/[...all]/      Rutas de Better Auth (login con Google)
   components/
     ui/                     Componentes visuales compartidos (Section,
                             Field, Input, Button, Row, Chip, Avatar...)
     EditableRow.js          Fila con editar/borrar en el lugar
   lib/
     data.js                 Lecturas de la base (páginas y API)
+    auth.js                 Configuración de Better Auth
+    acceso.js               Usuario actual, invitaciones y permisos
     validaciones.js         Reglas de los datos, para crear y editar
-    api.js                  Wrapper de rutas: ids, JSON y errores
+    api.js                  Wrapper de rutas: ids, JSON, permisos y errores
     schema.sql              Tablas e índices
 ```
 

@@ -7,11 +7,45 @@
   background: var(--bg);
 }
 
+.topbar {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 40px;
+}
+
 .logo {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 40px;
+}
+
+.usuario {
+  position: absolute;
+  right: 0;
+  min-width: 180px;
+  max-width: 260px;
+}
+
+.chips {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.bienvenida {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bienvenidaTexto {
+  font-size: var(--text-base);
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 20px;
 }
 
 .logoIcon {

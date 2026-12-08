@@ -50,3 +50,16 @@ CREATE TABLE
 -- Un mismo nombre no puede repetirse dentro de un asado (sin importar mayúsculas)
 CREATE UNIQUE INDEX IF NOT EXISTS participantes_asado_nombre_unico
     ON participantes (asado_id, LOWER(nombre));
+
+
+-- Usuarios: cada asado tiene un dueño (id de la tabla "user" de Better Auth)
+-- y un token secreto para compartirlo por link sin necesidad de cuenta.
+ALTER TABLE asados ADD COLUMN IF NOT EXISTS creado_por TEXT;
+
+ALTER TABLE asados ADD COLUMN IF NOT EXISTS token_compartir TEXT
+    NOT NULL DEFAULT replace(gen_random_uuid()::text, '-', '');
+
+CREATE INDEX IF NOT EXISTS asados_creado_por ON asados (creado_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS asados_token_compartir_unico
+    ON asados (token_compartir);

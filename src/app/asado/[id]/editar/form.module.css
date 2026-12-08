@@ -22,3 +22,9 @@
   font-size: var(--text-sm);
   color: var(--green);
 }
+
+.compartir {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
