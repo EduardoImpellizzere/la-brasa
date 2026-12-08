@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import TransporteForm from "./TransporteForm";
 import { ROLES_TRANSPORTE, TIPOS_TRANSPORTE } from "@/lib/opciones";
-import Link from "next/link";
+import EditableRow from "@/components/EditableRow";
 import styles from "./page.module.css";
 import PageHeader from "@/components/PageHeader";
 
@@ -41,8 +41,21 @@ export default async function Page({ params }) {
             <span className={styles.sectionTitle}>Datos cargados</span>
           </div>
 
-          {dataTransportes.map((item, index) => (
-            <div key={index} className={styles.participantRow}>
+          {dataTransportes.map((item) => (
+            <EditableRow
+              as="div"
+              key={item.id}
+              className={styles.participantRow}
+              deleteUrl={`/api/asados/${id}/transporte/${item.id}`}
+              deleteConfirm={`¿Borrar el transporte de ${item.nombre}?`}
+              editForm={
+                <TransporteForm
+                  id={id}
+                  participantes={dataAsado.participantes}
+                  registro={item}
+                />
+              }
+            >
               <div className={styles.avatar}>
                 {item.nombre.charAt(0).toUpperCase()}
               </div>
@@ -51,14 +64,14 @@ export default async function Page({ params }) {
                 <span className={styles.participantName}>{item.nombre}</span>
                 <span className={styles.sectionMeta}>
                   {item.rol === "conductor" &&
-                    `${TIPOS_TRANSPORTE.find((t) => t.value === item.tipo_transporte)?.label} · ${item.lugares_disponibles} lugares libres`}
+                    `${TIPOS_TRANSPORTE.find((t) => t.value === item.tipo_transporte)?.label} · ${item.lugares_disponibles} ${item.lugares_disponibles === 1 ? "lugar libre" : "lugares libres"}`}
                 </span>
               </div>
 
               <span className={`${styles.chip} ${ROLE_STYLES[item.rol]}`}>
                 {ROLES_TRANSPORTE.find((r) => r.value === item.rol)?.label}
               </span>
-            </div>
+            </EditableRow>
           ))}
         </div>
       </div>

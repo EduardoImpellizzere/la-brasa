@@ -20,7 +20,7 @@ export async function GET(_, context) {
   const { id } = await context.params;
 
   try {
-    const expenses = await sql`SELECT * FROM gastos WHERE asado_id = ${id}`;
+    const expenses = await sql`SELECT * FROM gastos WHERE asado_id = ${id} ORDER BY creado_en`;
     const [{ count }] =
       await sql`SELECT COUNT(*) FROM participantes WHERE asado_id = ${id}`;
 

@@ -42,6 +42,9 @@ export default async function Layout({ children, params }) {
           <Link className={styles.navLink} href={`/asado/${id}/transporte`}>
             Transporte
           </Link>
+          <Link className={styles.navLink} href={`/asado/${id}/editar`}>
+            Editar asado
+          </Link>
 
           <span className={styles.navLabel}>Herramientas</span>
           <Link className={styles.navLink} href={`/asado/${id}/calculadora`}>

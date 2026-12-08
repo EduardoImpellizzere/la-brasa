@@ -3,34 +3,50 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ROLES_TRANSPORTE, TIPOS_TRANSPORTE } from "@/lib/opciones";
+import { enviarJson } from "@/lib/enviar";
+import { useEditRow } from "@/components/EditableRow";
+import FormActions from "@/components/FormActions";
 import styles from "./TransporteForm.module.css";
 
-export default function TransporteForm({ id, participantes = [] }) {
-  const [form, setForm] = useState({
-    nombre: participantes[0] ?? "",
-    rol: ROLES_TRANSPORTE[0].value,
-    tipoTransporte: TIPOS_TRANSPORTE[0].value,
-    lugaresDisponibles: 0,
-  });
+function formInicial(registro, participantes) {
+  return {
+    nombre: registro?.nombre ?? participantes[0] ?? "",
+    rol: registro?.rol ?? ROLES_TRANSPORTE[0].value,
+    tipoTransporte: registro?.tipo_transporte ?? TIPOS_TRANSPORTE[0].value,
+    lugaresDisponibles: registro?.lugares_disponibles ?? 0,
+  };
+}
+
+export default function TransporteForm({ id, participantes = [], registro }) {
+  const [form, setForm] = useState(() => formInicial(registro, participantes));
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
+  const editRow = useEditRow();
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setGuardando(true);
+    setError("");
 
-    await fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/transporte`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-
-    router.refresh();
-
-    setForm({
-      nombre: participantes[0] ?? "",
-      rol: ROLES_TRANSPORTE[0].value,
-      tipoTransporte: TIPOS_TRANSPORTE[0].value,
-      lugaresDisponibles: 0,
-    });
+    try {
+      if (registro) {
+        await enviarJson(
+          `/api/asados/${id}/transporte/${registro.id}`,
+          "PATCH",
+          form,
+        );
+      } else {
+        await enviarJson(`/api/asados/${id}/transporte`, "POST", form);
+        setForm(formInicial(null, participantes));
+      }
+      router.refresh();
+      editRow?.close();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
@@ -42,9 +58,9 @@ export default function TransporteForm({ id, participantes = [] }) {
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
         >
-          {participantes.map((item) => (
-            <option key={item} value={item}>
-              {item}
+          {participantes.map((nombre) => (
+            <option key={nombre} value={nombre}>
+              {nombre}
             </option>
           ))}
         </select>
@@ -96,6 +112,8 @@ export default function TransporteForm({ id, participantes = [] }) {
             <input
               className={styles.input}
               type="number"
+              min="0"
+              step="1"
               value={form.lugaresDisponibles}
               onChange={(e) =>
                 setForm({ ...form, lugaresDisponibles: Number(e.target.value) })
@@ -105,9 +123,7 @@ export default function TransporteForm({ id, participantes = [] }) {
         </>
       )}
 
-      <button className={styles.btnPrimary} type="submit">
-        Enviar
-      </button>
+      <FormActions guardando={guardando} error={error} />
     </form>
   );
 }

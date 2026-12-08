@@ -24,7 +24,7 @@ export async function GET(_, context) {
 
   try {
     const transportes =
-      await sql`SELECT * FROM transporte WHERE asado_id = ${id}`;
+      await sql`SELECT * FROM transporte WHERE asado_id = ${id} ORDER BY creado_en`;
 
     return Response.json(transportes, { status: 200 });
   } catch (error) {

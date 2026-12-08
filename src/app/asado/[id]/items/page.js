@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import ItemForm from "./ItemForm";
 import ItemEstadoSelect from "./ItemEstadoSelect";
+import EditableRow from "@/components/EditableRow";
 import styles from "./page.module.css";
 import PageHeader from "@/components/PageHeader";
 
@@ -33,19 +34,32 @@ export default async function Page({ params }) {
           </div>
           <ul className={styles.participantList}>
             {dataItems.map((item) => (
-              <li key={item.id} className={styles.participantRow}>
+              <EditableRow
+                key={`${item.id}-${item.estado}`}
+                className={styles.participantRow}
+                deleteUrl={`/api/asados/${id}/items/${item.id}`}
+                deleteConfirm={`¿Borrar "${item.nombre}"?`}
+                editForm={
+                  <ItemForm
+                    id={id}
+                    participantes={dataAsado.participantes}
+                    item={item}
+                  />
+                }
+              >
                 <div className={styles.itemInfo}>
                   <span className={styles.participantName}>{item.nombre}</span>
-                  <span className={styles.sectionMeta}>{item.quien}</span>
+                  <span className={styles.sectionMeta}>
+                    {item.quien || "Sin asignar"}
+                  </span>
                 </div>
 
                 <ItemEstadoSelect
-                  key={`${item.id}-${item.estado}`}
                   asadoId={id}
                   itemId={item.id}
                   estado={item.estado}
                 />
-              </li>
+              </EditableRow>
             ))}
           </ul>
         </div>

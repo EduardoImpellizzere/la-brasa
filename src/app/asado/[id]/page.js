@@ -116,7 +116,9 @@ export default async function Page({ params }) {
                     <span className={styles.participantName}>
                       {item.nombre}
                     </span>
-                    <span className={styles.sectionMeta}>{item.quien}</span>
+                    <span className={styles.sectionMeta}>
+                      {item.quien || "Sin asignar"}
+                    </span>
                   </div>
 
                   <ChipByState
