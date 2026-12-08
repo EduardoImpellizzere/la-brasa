@@ -1,36 +1,37 @@
 import sql from "@/lib/db";
+import { errorResponse, ruta } from "@/lib/api";
+import { getAsados } from "@/lib/data";
+import { limpiarParticipantes, validarAsado } from "@/lib/validaciones";
 
-export async function POST(request) {
-  const body = await request.json();
+// Crear un asado requiere estar logueado: quien lo crea queda como dueño
+export const POST = ruta(
+  async ({ body, usuario }) => {
+    const { datos, error } = validarAsado(body);
+    if (error) return errorResponse(error, 400);
+    const participantes = limpiarParticipantes(body.participantes);
 
-  try {
-    const { nombre, fecha, hora, lugar, estado, participantes } = body;
-
-    const [asado] = await sql`
-      INSERT INTO asados (nombre, fecha, hora, lugar, estado)
-      VALUES (${nombre}, ${fecha}, ${hora}, ${lugar}, ${estado})
-      RETURNING *
-    `;
-
-    if (participantes?.length > 0) {
-      await sql`
-        INSERT INTO participantes ${sql(
-          participantes.map((nombre) => ({ asado_id: asado.id, nombre })),
-        )}
+    const asado = await sql.begin(async (tx) => {
+      const [nuevo] = await tx`
+        INSERT INTO asados ${tx({ ...datos, creado_por: usuario.id })}
+        RETURNING *
       `;
-    }
+      if (participantes.length > 0) {
+        await tx`
+          INSERT INTO participantes ${tx(
+            participantes.map((nombre) => ({ asado_id: nuevo.id, nombre })),
+          )}
+        `;
+      }
+      return nuevo;
+    });
 
     return Response.json(asado, { status: 201 });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
-  }
-}
+  },
+  { acceso: "usuario" },
+);
 
-export async function GET() {
-  try {
-    const asados = await sql`SELECT * FROM asados ORDER BY creado_en DESC`;
-    return Response.json(asados, { status: 200 });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
-  }
-}
+// Los asados propios y los compartidos por link
+export const GET = ruta(
+  async () => Response.json(await getAsados(), { status: 200 }),
+  { acceso: "publico" },
+);

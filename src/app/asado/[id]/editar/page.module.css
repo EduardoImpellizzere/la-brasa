@@ -1,0 +1,14 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 680px;
+}
+
+.danger {
+  border-color: var(--ember-border);
+}
+
+.list {
+  margin-top: 12px;
+}

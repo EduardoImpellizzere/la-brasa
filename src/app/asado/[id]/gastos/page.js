@@ -1,28 +1,27 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
 import GastosForm from "./GastosForm";
-import styles from "./page.module.css";
 import { calcularDeudas } from "@/lib/gastos";
+import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
+import { Avatar, Row, RowInfo, Section } from "@/components/ui";
+import { getAsado, getGastos } from "@/lib/data";
+import { formatearEuros } from "@/lib/moneda";
+import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseGastos, responseAsado] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/gastos`),
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
+  const [dataGastos, dataAsado] = await Promise.all([
+    getGastos(id),
+    getAsado(id),
   ]);
+  if (!dataAsado) notFound();
 
-  const dataGastos = await responseGastos.json();
-  const dataAsado = await responseAsado.json();
   const { transacciones } = calcularDeudas(
     dataGastos.expenses,
     dataAsado.participantes,
   );
-
-  if (dataAsado.error) {
-    notFound();
-  }
 
   return (
     <>
@@ -30,55 +29,51 @@ export default async function Page({ params }) {
 
       <div className={styles.content}>
         <div className={styles.grid}>
-          <div className={styles.gridLeft}>
-            <div className={styles.section}>
+          <div>
+            <Section>
               <GastosForm id={id} participantes={dataAsado.participantes} />
-            </div>
+            </Section>
 
-            <div className={styles.section}>
-              <div className={styles.sectionHeader}>
-                <span className={styles.sectionTitle}>Gastos cargados</span>
-                <span className={styles.sectionMeta}>
-                  Total: €{dataGastos.summary.totalCost}
-                </span>
-              </div>
-              {dataGastos.expenses.map((gasto, index) => (
-                <div key={index} className={styles.participantRow}>
-                  <div className={styles.avatar}>
-                    {gasto.quien.charAt(0).toUpperCase()}
-                  </div>
-                  <div className={styles.itemInfo}>
-                    <span className={styles.participantName}>
-                      {gasto.quien}
-                    </span>
-                    <span className={styles.sectionMeta}>
-                      {gasto.descripcion}
-                    </span>
-                  </div>
-                  <span className={styles.amount}>€{gasto.monto}</span>
-                </div>
+            <Section
+              title="Gastos cargados"
+              aside={`Total: ${formatearEuros(dataGastos.summary.totalCost)}`}
+            >
+              {dataGastos.expenses.map((gasto) => (
+                <EditableRow
+                  as="div"
+                  key={gasto.id}
+                  deleteUrl={`/api/asados/${id}/gastos/${gasto.id}`}
+                  deleteConfirm={`¿Borrar el gasto de ${gasto.quien} (${formatearEuros(gasto.monto)})?`}
+                  editForm={
+                    <GastosForm
+                      id={id}
+                      participantes={dataAsado.participantes}
+                      gasto={gasto}
+                    />
+                  }
+                >
+                  <Avatar name={gasto.quien} />
+                  <RowInfo title={gasto.quien} meta={gasto.descripcion} />
+                  <span className={styles.amount}>
+                    {formatearEuros(gasto.monto)}
+                  </span>
+                </EditableRow>
               ))}
-            </div>
+            </Section>
           </div>
 
-          <div className={styles.gridRight}>
-            <div className={styles.section}>
-              <div className={styles.sectionHeader}>
-                <span className={styles.sectionTitle}>
-                  Quién le debe a quién
-                </span>
-              </div>
-              {transacciones.map((t, index) => (
-                <div key={index} className={styles.participantRow}>
-                  <div className={styles.itemInfo}>
-                    <span className={styles.participantName}>
-                      {t.de} → {t.para}
-                    </span>
-                  </div>
-                  <ChipByState state="warning" label={`€${t.monto}`} />
-                </div>
+          <div>
+            <Section title="Quién le debe a quién">
+              {transacciones.map((t) => (
+                <Row as="div" key={`${t.de}-${t.para}`}>
+                  <RowInfo title={`${t.de} → ${t.para}`} />
+                  <ChipByState
+                    state="warning"
+                    label={formatearEuros(t.monto)}
+                  />
+                </Row>
               ))}
-            </div>
+            </Section>
           </div>
         </div>
       </div>

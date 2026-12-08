@@ -1,0 +1,74 @@
+import { notFound } from "next/navigation";
+import PageHeader from "@/components/PageHeader";
+import EditableRow from "@/components/EditableRow";
+import { Avatar, List, Meta, RowInfo, Section } from "@/components/ui";
+import AsadoDatosForm from "./AsadoDatosForm";
+import ParticipanteForm from "./ParticipanteForm";
+import BorrarAsado from "./BorrarAsado";
+import CompartirLink from "./CompartirLink";
+import { getUrlBase } from "@/lib/url";
+import { getAsado, getParticipantes } from "@/lib/data";
+import { palabras } from "@/lib/tipos";
+import styles from "./page.module.css";
+
+export default async function Page({ params }) {
+  const { id } = await params;
+
+  const [dataAsado, participantes, urlBase] = await Promise.all([
+    getAsado(id),
+    getParticipantes(id),
+    getUrlBase(),
+  ]);
+  // Solo el dueño edita: para los invitados esta página no existe
+  if (!dataAsado || dataAsado.acceso !== "dueno") notFound();
+  const p = palabras(dataAsado);
+
+  return (
+    <>
+      <PageHeader eyebrow={dataAsado.nombre} title="Editar y compartir" />
+
+      <div className={styles.content}>
+        <Section title="Compartir con amigos">
+          <CompartirLink
+            id={id}
+            link={`${urlBase}/invitacion/${dataAsado.token_compartir}`}
+            el={p.el}
+          />
+        </Section>
+
+        <Section title="Datos">
+          <AsadoDatosForm asado={dataAsado} />
+        </Section>
+
+        <Section
+          title="Participantes"
+          aside={`${participantes.length} en la lista`}
+        >
+          <ParticipanteForm id={id} />
+
+          <List className={styles.list}>
+            {participantes.map((persona) => (
+              <EditableRow
+                key={persona.id}
+                deleteUrl={`/api/asados/${id}/participantes/${persona.id}`}
+                deleteConfirm={`¿Sacar a ${persona.nombre} de ${p.el}? Sus items quedan sin asignar y se borra su transporte.`}
+                editForm={<ParticipanteForm id={id} participante={persona} />}
+              >
+                <Avatar name={persona.nombre} />
+                <RowInfo title={persona.nombre} />
+              </EditableRow>
+            ))}
+          </List>
+        </Section>
+
+        <Section title="Zona peligrosa" className={styles.danger}>
+          <Meta as="p">
+            Borra {p.el} con todos sus items, gastos, transporte y
+            participantes. No se puede deshacer.
+          </Meta>
+          <BorrarAsado id={id} nombre={dataAsado.nombre} etiqueta={`Borrar ${p.nombre}`} />
+        </Section>
+      </div>
+    </>
+  );
+}

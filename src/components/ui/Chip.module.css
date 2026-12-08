@@ -1,0 +1,24 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.ok {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.pending {
+  background: var(--bg2);
+  color: var(--text3);
+}
+
+.warn {
+  background: var(--red-bg);
+  color: var(--red);
+}

@@ -1,57 +1,58 @@
 import { notFound } from "next/navigation";
 import ItemForm from "./ItemForm";
-import { ESTADOS_ITEM } from "@/lib/opciones";
-import Link from "next/link";
-import styles from "./page.module.css";
+import ItemEstadoSelect from "./ItemEstadoSelect";
+import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
-import ChipByState from "@/components/ChipByState";
+import { List, RowInfo, Section } from "@/components/ui";
+import { getAsado, getItems } from "@/lib/data";
+import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseItems, responseAsado] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/items`),
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
+  const [dataItems, dataAsado] = await Promise.all([
+    getItems(id),
+    getAsado(id),
   ]);
-
-  const dataItems = await responseItems.json();
-  const dataAsado = await responseAsado.json();
-
-  if (dataAsado.error) {
-    notFound();
-  }
+  if (!dataAsado) notFound();
 
   return (
     <>
       <PageHeader eyebrow={dataAsado.nombre} title="Quién lleva qué" />
 
       <div className={styles.content}>
-        <div className={styles.section}>
+        <Section>
           <ItemForm id={id} participantes={dataAsado.participantes} />
-        </div>
-        <div className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionTitle}>Items cargados</span>
-          </div>
-          <ul className={styles.participantList}>
-            {dataItems.map((item, index) => (
-              <li key={index} className={styles.participantRow}>
-                <div className={styles.itemInfo}>
-                  <span className={styles.participantName}>{item.nombre}</span>
-                  <span className={styles.sectionMeta}>{item.quien}</span>
-                </div>
+        </Section>
 
-                <ChipByState
-                  key={index}
-                  state={item.estado}
-                  label={
-                    ESTADOS_ITEM.find((e) => e.value === item.estado)?.label
-                  }
+        <Section title="Items cargados">
+          <List>
+            {dataItems.map((item) => (
+              <EditableRow
+                key={`${item.id}-${item.estado}`}
+                deleteUrl={`/api/asados/${id}/items/${item.id}`}
+                deleteConfirm={`¿Borrar "${item.nombre}"?`}
+                editForm={
+                  <ItemForm
+                    id={id}
+                    participantes={dataAsado.participantes}
+                    item={item}
+                  />
+                }
+              >
+                <RowInfo
+                  title={item.nombre}
+                  meta={item.quien || "Sin asignar"}
                 />
-              </li>
+                <ItemEstadoSelect
+                  asadoId={id}
+                  itemId={item.id}
+                  estado={item.estado}
+                />
+              </EditableRow>
             ))}
-          </ul>
-        </div>
+          </List>
+        </Section>
       </div>
     </>
   );

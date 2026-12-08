@@ -1,29 +1,21 @@
 import sql from "@/lib/db";
+import { errorResponse, ruta } from "@/lib/api";
+import { existeAsado, getItems } from "@/lib/data";
+import { validarItem } from "@/lib/validaciones";
 
-export async function POST(request, context) {
-  const { id } = await context.params;
-  const { nombre, quien, estado } = await request.json();
-
-  try {
-    const [item] = await sql`
-    INSERT INTO items (asado_id, nombre, quien, estado)
-    VALUES (${id}, ${nombre}, ${quien}, ${estado})
-    RETURNING *
-    `;
-    return Response.json(item, { status: 201 });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+export const POST = ruta(async ({ params: { id }, body }) => {
+  const { datos, error } = validarItem(body);
+  if (error) return errorResponse(error, 400);
+  if (!(await existeAsado(id))) {
+    return errorResponse("Juntada no encontrada", 404);
   }
-}
 
-export async function GET(_, context) {
-  const { id } = await context.params;
+  const [item] = await sql`
+    INSERT INTO items ${sql({ ...datos, asado_id: id })} RETURNING *
+  `;
+  return Response.json(item, { status: 201 });
+});
 
-  try {
-    const items = await sql`SELECT * FROM items WHERE asado_id = ${id}`;
-
-    return Response.json(items, { status: 200 });
-  } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
-  }
-}
+export const GET = ruta(async ({ params: { id } }) => {
+  return Response.json(await getItems(id), { status: 200 });
+});
