@@ -138,7 +138,7 @@ export default async function Page({ searchParams }) {
         </div>
         {usuario && (
           <div className={styles.usuario}>
-            <UserMenu usuario={usuario} />
+            <UserMenu usuario={usuario} compacto />
           </div>
         )}
       </header>

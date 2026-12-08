@@ -7,6 +7,7 @@ import { googleConfigurado } from "@/lib/auth";
 import { palabras, tieneCarne } from "@/lib/tipos";
 import UserMenu from "@/components/UserMenu";
 import LoginButton from "@/components/LoginButton";
+import MobileNav from "./MobileNav";
 import styles from "./layout.module.css";
 
 export default async function Layout({ children, params }) {
@@ -18,6 +19,18 @@ export default async function Layout({ children, params }) {
   if (!asado) notFound();
   const esDueno = asado.acceso === "dueno";
   const conCarne = tieneCarne(asado);
+
+  // Usuario o invitación a entrar: va en la sidebar y en el "Más" del celu
+  const cuenta = usuario ? (
+    <UserMenu usuario={usuario} />
+  ) : (
+    <>
+      <p className={styles.invitado}>
+        Estás como invitado. Entrá para organizar tus propias juntadas.
+      </p>
+      <LoginButton habilitado={googleConfigurado} volverA={`/asado/${id}`} />
+    </>
+  );
 
   return (
     <div className={styles.layout}>
@@ -77,24 +90,17 @@ export default async function Layout({ children, params }) {
           )}
         </nav>
 
-        <div className={styles.cuenta}>
-          {usuario ? (
-            <UserMenu usuario={usuario} />
-          ) : (
-            <>
-              <p className={styles.invitado}>
-                Estás como invitado. Entrá para organizar tus propias juntadas.
-              </p>
-              <LoginButton
-                habilitado={googleConfigurado}
-                volverA={`/asado/${id}`}
-              />
-            </>
-          )}
-        </div>
+        <div className={styles.cuenta}>{cuenta}</div>
       </aside>
 
       <main className={styles.main}>{children}</main>
+
+      <MobileNav
+        id={id}
+        esDueno={esDueno}
+        conCarne={conCarne}
+        cuenta={cuenta}
+      />
     </div>
   );
 }

@@ -10,9 +10,11 @@
   gap: 6px;
 }
 
+/* minmax(0, 1fr): sin esto, los inputs de fecha y hora (que tienen un ancho
+   mínimo propio) empujan la columna y se salen de la tarjeta en el celu */
 .fieldRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -26,6 +28,7 @@
 
 .control {
   width: 100%;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -47,4 +50,16 @@
 .error {
   font-size: var(--text-sm);
   color: var(--red);
+}
+
+/* Celu: con menos de 16px, iPhone hace zoom al tocar el campo */
+@media (max-width: 760px) {
+  .control {
+    font-size: var(--text-lg);
+    padding: 10px 12px;
+  }
+
+  .fieldRow {
+    gap: 10px;
+  }
 }

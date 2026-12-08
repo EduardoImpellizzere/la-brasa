@@ -4,11 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { Avatar } from "./ui";
+import { Avatar, cx } from "./ui";
 import styles from "./UserMenu.module.css";
 
-// Nombre/foto de quien está logueado y botón para salir
-export default function UserMenu({ usuario }) {
+// Nombre/foto de quien está logueado y botón para salir.
+// compacto: en pantallas angostas muestra solo la foto (el nombre queda en el
+// title y para lectores de pantalla)
+export default function UserMenu({ usuario, compacto = false }) {
   const [saliendo, setSaliendo] = useState(false);
   const router = useRouter();
 
@@ -20,7 +22,10 @@ export default function UserMenu({ usuario }) {
   }
 
   return (
-    <div className={styles.menu}>
+    <div
+      className={cx(styles.menu, compacto && styles.compacto)}
+      title={compacto ? usuario.name : undefined}
+    >
       {usuario.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

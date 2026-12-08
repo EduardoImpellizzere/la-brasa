@@ -105,3 +105,13 @@
   background: var(--bg2);
   color: var(--text3);
 }
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pills {
+    flex-wrap: wrap;
+  }
+}

@@ -162,3 +162,40 @@
 .tipoEmoji {
   font-size: var(--text-md);
 }
+
+/* Celu: logo a la izquierda y usuario a la derecha, sin pisarse */
+@media (max-width: 760px) {
+  .screen {
+    padding: 20px 16px 32px;
+  }
+
+  .topbar {
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  /* El logo no se achica nunca: si no entra todo, cede el nombre (con …) */
+  .logo {
+    flex-shrink: 0;
+  }
+
+  .usuario {
+    position: static;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .grid {
+    gap: 24px;
+  }
+
+  .formCard {
+    padding: 20px 18px;
+  }
+
+  .asadoCardHeader {
+    flex-wrap: wrap;
+  }
+}

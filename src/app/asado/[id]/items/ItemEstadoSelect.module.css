@@ -42,3 +42,11 @@
 .error {
   border-color: var(--red);
 }
+
+/* Celu: 16px para que iPhone no haga zoom, y más alto para el dedo */
+@media (max-width: 760px) {
+  .select {
+    font-size: var(--text-lg);
+    padding: 6px 28px 6px 12px;
+  }
+}

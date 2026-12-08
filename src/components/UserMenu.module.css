@@ -40,3 +40,27 @@
   background: var(--bg2);
   color: var(--text);
 }
+
+@media (max-width: 760px) {
+  .salir {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Solo la foto en pantallas angostas. El nombre sigue en el DOM, oculto a la
+   vista pero no a los lectores de pantalla */
+@media (max-width: 480px) {
+  .compacto .nombre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .compacto {
+    gap: 4px;
+  }
+}

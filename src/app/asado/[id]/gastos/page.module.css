@@ -17,3 +17,9 @@
   font-weight: var(--weight-semibold);
   color: var(--text);
 }
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

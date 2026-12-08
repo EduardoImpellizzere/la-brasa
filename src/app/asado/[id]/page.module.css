@@ -69,3 +69,38 @@
   align-items: center;
   gap: 4px;
 }
+
+/* Celu: tarjetas una abajo de otra, cada una en una franja (número a la
+   izquierda, texto a la derecha), y el contenido en una sola columna */
+@media (max-width: 760px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    column-gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .cardValue {
+    grid-row: span 2;
+    font-size: var(--text-xxl);
+    margin-bottom: 0;
+  }
+
+  .cardLabel {
+    margin-top: 0;
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+}

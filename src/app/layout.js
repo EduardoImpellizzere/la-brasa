@@ -19,6 +19,14 @@ const oswald = Oswald({
   variable: "--font-oswald",
 });
 
+// viewport-fit=cover: deja usar env(safe-area-inset-*) para que la barra de
+// abajo no quede tapada por la barrita de inicio del iPhone
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html
