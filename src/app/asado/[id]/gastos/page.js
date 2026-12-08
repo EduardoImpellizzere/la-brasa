@@ -6,6 +6,7 @@ import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import { Avatar, Row, RowInfo, Section } from "@/components/ui";
 import { getAsado, getGastos } from "@/lib/data";
+import { formatearEuros } from "@/lib/moneda";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
@@ -35,14 +36,14 @@ export default async function Page({ params }) {
 
             <Section
               title="Gastos cargados"
-              aside={`Total: €${dataGastos.summary.totalCost}`}
+              aside={`Total: ${formatearEuros(dataGastos.summary.totalCost)}`}
             >
               {dataGastos.expenses.map((gasto) => (
                 <EditableRow
                   as="div"
                   key={gasto.id}
                   deleteUrl={`/api/asados/${id}/gastos/${gasto.id}`}
-                  deleteConfirm={`¿Borrar el gasto de ${gasto.quien} (€${gasto.monto})?`}
+                  deleteConfirm={`¿Borrar el gasto de ${gasto.quien} (${formatearEuros(gasto.monto)})?`}
                   editForm={
                     <GastosForm
                       id={id}
@@ -53,7 +54,9 @@ export default async function Page({ params }) {
                 >
                   <Avatar name={gasto.quien} />
                   <RowInfo title={gasto.quien} meta={gasto.descripcion} />
-                  <span className={styles.amount}>€{gasto.monto}</span>
+                  <span className={styles.amount}>
+                    {formatearEuros(gasto.monto)}
+                  </span>
                 </EditableRow>
               ))}
             </Section>
@@ -64,7 +67,10 @@ export default async function Page({ params }) {
               {transacciones.map((t) => (
                 <Row as="div" key={`${t.de}-${t.para}`}>
                   <RowInfo title={`${t.de} → ${t.para}`} />
-                  <ChipByState state="warning" label={`€${t.monto}`} />
+                  <ChipByState
+                    state="warning"
+                    label={formatearEuros(t.monto)}
+                  />
                 </Row>
               ))}
             </Section>

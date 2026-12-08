@@ -3,6 +3,7 @@ import { formatearFecha, esFechaPasada } from "@/lib/fecha";
 import { calcularCarne } from "@/lib/calculadora";
 import { notFound } from "next/navigation";
 import { getAsado, getGastos, getItems, getTransporte } from "@/lib/data";
+import { formatearEuros } from "@/lib/moneda";
 import styles from "./page.module.css";
 import { Calendar, MapPin, Clock, House } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -105,7 +106,7 @@ export default async function Page({ params }) {
 
         <div className={styles.card}>
           <div className={styles.cardValue}>
-            € {dataGastos.summary.totalCost}
+            {formatearEuros(dataGastos.summary.totalCost)}
           </div>
           <div className={styles.cardLabel}>Gastado hasta ahora</div>
           <ChipByState
