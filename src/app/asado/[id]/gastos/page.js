@@ -1,21 +1,21 @@
+import { notFound } from "next/navigation";
 import GastosForm from "./GastosForm";
 import { calcularDeudas } from "@/lib/gastos";
 import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import { Avatar, Row, RowInfo, Section } from "@/components/ui";
+import { getAsado, getGastos } from "@/lib/data";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseGastos, responseAsado] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/gastos`),
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
+  const [dataGastos, dataAsado] = await Promise.all([
+    getGastos(id),
+    getAsado(id),
   ]);
-
-  const dataGastos = await responseGastos.json();
-  const dataAsado = await responseAsado.json();
+  if (!dataAsado) notFound();
 
   const { transacciones } = calcularDeudas(
     dataGastos.expenses,

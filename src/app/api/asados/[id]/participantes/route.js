@@ -1,20 +1,16 @@
 import sql from "@/lib/db";
-import { errorResponse, existeAsado, ruta } from "@/lib/api";
+import { errorResponse, ruta } from "@/lib/api";
+import { existeAsado, getParticipantes } from "@/lib/data";
 import { validarNombrePersona } from "@/lib/validaciones";
 
 export const GET = ruta(async ({ params: { id } }) => {
-  const participantes = await sql`
-    SELECT id, nombre FROM participantes
-    WHERE asado_id = ${id}
-    ORDER BY nombre
-  `;
-  return Response.json(participantes, { status: 200 });
+  return Response.json(await getParticipantes(id), { status: 200 });
 });
 
 export const POST = ruta(async ({ params: { id }, body }) => {
   const { valor: nombre, error } = validarNombrePersona(body.nombre);
   if (error) return errorResponse(error, 400);
-  if (!(await existeAsado(sql, id))) {
+  if (!(await existeAsado(id))) {
     return errorResponse("Asado no encontrado", 404);
   }
 

@@ -5,22 +5,17 @@ import { Avatar, List, Meta, RowInfo, Section } from "@/components/ui";
 import AsadoDatosForm from "./AsadoDatosForm";
 import ParticipanteForm from "./ParticipanteForm";
 import BorrarAsado from "./BorrarAsado";
+import { getAsado, getParticipantes } from "@/lib/data";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseAsado, responseParticipantes] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/participantes`),
+  const [dataAsado, participantes] = await Promise.all([
+    getAsado(id),
+    getParticipantes(id),
   ]);
-
-  const dataAsado = await responseAsado.json();
-  const participantes = await responseParticipantes.json();
-
-  if (!dataAsado || dataAsado.error || !dataAsado.id) {
-    notFound();
-  }
+  if (!dataAsado) notFound();
 
   return (
     <>

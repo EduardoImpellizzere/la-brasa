@@ -6,6 +6,7 @@ import { formatearFecha, esFechaPasada } from "@/lib/fecha";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import NuevoAsadoForm from "./NuevoAsadoForm";
+import { getAsados } from "@/lib/data";
 import styles from "./page.module.css";
 
 // Próximos (y sin fecha) primero, del más cercano al más lejano;
@@ -72,8 +73,7 @@ function ListaAsados({ titulo, asados }) {
 }
 
 export default async function Page() {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados`);
-  const asados = response.ok ? await response.json() : [];
+  const asados = await getAsados();
   const { proximos, pasados } = agruparAsados(asados);
   const hayAsados = asados.length > 0;
 

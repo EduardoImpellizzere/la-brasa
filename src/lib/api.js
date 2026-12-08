@@ -54,8 +54,3 @@ export function ruta(handler) {
     }
   };
 }
-
-export async function existeAsado(sql, id) {
-  const [asado] = await sql`SELECT id FROM asados WHERE id = ${id}`;
-  return Boolean(asado);
-}

@@ -2,6 +2,7 @@ import { ESTADOS_ITEM, ROLES_TRANSPORTE } from "@/lib/opciones";
 import { formatearFecha, esFechaPasada } from "@/lib/fecha";
 import { calcularCarne } from "@/lib/calculadora";
 import { notFound } from "next/navigation";
+import { getAsado, getGastos, getItems, getTransporte } from "@/lib/data";
 import styles from "./page.module.css";
 import { Calendar, MapPin, Clock, House } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -30,23 +31,13 @@ function eyebrowSegunEstado(asado) {
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseAsado, responseGastos, responseItems, responseTransporte] =
-    await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
-      fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/gastos`),
-      fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/items`),
-      fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/transporte`),
-    ]);
-
-  const dataAsado = await responseAsado.json();
-
-  if (!dataAsado || dataAsado.error || !dataAsado.id) {
-    notFound();
-  }
-
-  const dataGastos = await responseGastos.json();
-  const dataItems = await responseItems.json();
-  const dataTransporte = await responseTransporte.json();
+  const [dataAsado, dataGastos, dataItems, dataTransporte] = await Promise.all([
+    getAsado(id),
+    getGastos(id),
+    getItems(id),
+    getTransporte(id),
+  ]);
+  if (!dataAsado) notFound();
 
   const totalPersonas = dataAsado.participantes.length;
   const totalGastosCargados = dataGastos.expenses.length;

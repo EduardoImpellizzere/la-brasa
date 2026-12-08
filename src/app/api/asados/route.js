@@ -1,5 +1,6 @@
 import sql from "@/lib/db";
 import { errorResponse, ruta } from "@/lib/api";
+import { getAsados } from "@/lib/data";
 import { limpiarParticipantes, validarAsado } from "@/lib/validaciones";
 
 export const POST = ruta(async ({ body }) => {
@@ -23,12 +24,5 @@ export const POST = ruta(async ({ body }) => {
 });
 
 export const GET = ruta(async () => {
-  const asados = await sql`
-    SELECT a.*,
-      (SELECT COUNT(*) FROM participantes p WHERE p.asado_id = a.id)::int
-        AS total_participantes
-    FROM asados a
-    ORDER BY a.creado_en DESC
-  `;
-  return Response.json(asados, { status: 200 });
+  return Response.json(await getAsados(), { status: 200 });
 });

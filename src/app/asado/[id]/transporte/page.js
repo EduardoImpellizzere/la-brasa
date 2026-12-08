@@ -1,9 +1,11 @@
+import { notFound } from "next/navigation";
 import TransporteForm from "./TransporteForm";
 import { ROLES_TRANSPORTE, TIPOS_TRANSPORTE } from "@/lib/opciones";
 import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import { Avatar, Chip, RowInfo, Section } from "@/components/ui";
 import { CHIP_POR_ROL } from "./roles";
+import { getAsado, getTransporte } from "@/lib/data";
 import styles from "./page.module.css";
 
 function detalleConductor(item) {
@@ -16,13 +18,11 @@ function detalleConductor(item) {
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseTransporte, responseAsado] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/transporte`),
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
+  const [dataTransportes, dataAsado] = await Promise.all([
+    getTransporte(id),
+    getAsado(id),
   ]);
-
-  const dataTransportes = await responseTransporte.json();
-  const dataAsado = await responseAsado.json();
+  if (!dataAsado) notFound();
 
   return (
     <>

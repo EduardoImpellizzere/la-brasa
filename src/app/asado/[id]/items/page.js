@@ -1,20 +1,20 @@
+import { notFound } from "next/navigation";
 import ItemForm from "./ItemForm";
 import ItemEstadoSelect from "./ItemEstadoSelect";
 import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import { List, RowInfo, Section } from "@/components/ui";
+import { getAsado, getItems } from "@/lib/data";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [responseItems, responseAsado] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}/items`),
-    fetch(`${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`),
+  const [dataItems, dataAsado] = await Promise.all([
+    getItems(id),
+    getAsado(id),
   ]);
-
-  const dataItems = await responseItems.json();
-  const dataAsado = await responseAsado.json();
+  if (!dataAsado) notFound();
 
   return (
     <>

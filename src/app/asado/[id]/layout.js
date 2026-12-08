@@ -1,16 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getAsado } from "@/lib/data";
 import styles from "./layout.module.css";
 
 export default async function Layout({ children, params }) {
   const { id } = await params;
 
   // Cubre todas las páginas del asado: id inválido o inexistente → 404
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_URL}/api/asados/${id}`,
-  );
-  if (!response.ok) notFound();
+  if (!(await getAsado(id))) notFound();
 
   return (
     <div className={styles.layout}>

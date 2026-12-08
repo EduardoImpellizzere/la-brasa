@@ -1,18 +1,12 @@
 import sql from "@/lib/db";
 import { errorResponse, ruta } from "@/lib/api";
+import { getAsado } from "@/lib/data";
 import { validarAsado } from "@/lib/validaciones";
 
 export const GET = ruta(async ({ params: { id } }) => {
-  const [asado] = await sql`SELECT * FROM asados WHERE id = ${id}`;
+  const asado = await getAsado(id);
   if (!asado) return errorResponse("Asado no encontrado", 404);
-
-  const participantes = await sql`
-    SELECT nombre FROM participantes WHERE asado_id = ${id} ORDER BY nombre
-  `;
-  return Response.json(
-    { ...asado, participantes: participantes.map((p) => p.nombre) },
-    { status: 200 },
-  );
+  return Response.json(asado, { status: 200 });
 });
 
 export const PATCH = ruta(async ({ params: { id }, body }) => {
