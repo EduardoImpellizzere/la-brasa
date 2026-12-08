@@ -4,8 +4,9 @@ import { calcularCarne, TIPOS_ASADO } from "@/lib/calculadora";
 import { useState } from "react";
 import styles from "./page.module.css";
 import PageHeader from "@/components/PageHeader";
+import { Field, Form, Input, Section, Select } from "@/components/ui";
 
-export default function Page(params) {
+export default function Page() {
   const [form, setForm] = useState({
     tipo: TIPOS_ASADO[0].value,
     totalPersonas: 0,
@@ -21,43 +22,30 @@ export default function Page(params) {
       />
 
       <div className={styles.content}>
-        <div className={styles.section}>
-          <form className={styles.form}>
-            <div className={styles.field}>
-              <label className={styles.label}>Tipo de asado:</label>
-              <select
-                className={styles.select}
+        <Section>
+          <Form onSubmit={(e) => e.preventDefault()}>
+            <Field label="Tipo de asado:">
+              <Select
                 value={form.tipo}
                 onChange={(e) => setForm({ ...form, tipo: e.target.value })}
-              >
-                {TIPOS_ASADO.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                options={TIPOS_ASADO}
+              />
+            </Field>
 
-            <div className={styles.field}>
-              <label className={styles.label}>Cantidad de personas:</label>
-              <input
-                className={styles.input}
+            <Field label="Cantidad de personas:">
+              <Input
                 type="number"
+                min="0"
                 value={form.totalPersonas}
                 onChange={(e) =>
                   setForm({ ...form, totalPersonas: Number(e.target.value) })
                 }
               />
-            </div>
-          </form>
-        </div>
+            </Field>
+          </Form>
+        </Section>
 
-        <div className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionTitle}>
-              Total de {resultado.totalKg} Kg
-            </span>
-          </div>
+        <Section title={`Total de ${resultado.totalKg} Kg`}>
           <div className={styles.corteList}>
             {resultado.desglose.map((item) => (
               <div key={item.nombre} className={styles.corteRow}>
@@ -66,7 +54,7 @@ export default function Page(params) {
               </div>
             ))}
           </div>
-        </div>
+        </Section>
       </div>
     </>
   );

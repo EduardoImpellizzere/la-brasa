@@ -1,6 +1,7 @@
 "use client";
 
 import { useEditRow } from "./EditableRow";
+import { Button, FormError } from "./ui";
 import styles from "./FormActions.module.css";
 
 export default function FormActions({ guardando, error, submitLabel }) {
@@ -9,25 +10,20 @@ export default function FormActions({ guardando, error, submitLabel }) {
 
   return (
     <div className={styles.wrapper}>
-      {error && <p className={styles.error}>{error}</p>}
+      <FormError>{error}</FormError>
       <div className={styles.actions}>
         {editRow && (
-          <button
-            type="button"
-            className={styles.btnSecondary}
+          <Button
+            variant="neutral"
             onClick={editRow.close}
             disabled={guardando}
           >
             Cancelar
-          </button>
+          </Button>
         )}
-        <button
-          type="submit"
-          className={styles.btnPrimary}
-          disabled={guardando}
-        >
+        <Button type="submit" className={styles.submit} disabled={guardando}>
           {guardando ? "Guardando…" : label}
-        </button>
+        </Button>
       </div>
     </div>
   );

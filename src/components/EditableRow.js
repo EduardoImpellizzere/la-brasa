@@ -3,6 +3,7 @@
 import { createContext, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
+import { cx, rowClassName } from "./ui";
 import styles from "./EditableRow.module.css";
 
 const EditRowContext = createContext(null);
@@ -14,7 +15,7 @@ export function useEditRow() {
 
 export default function EditableRow({
   as: Tag = "li",
-  className,
+  className = rowClassName,
   children,
   editForm,
   deleteUrl,
@@ -54,7 +55,7 @@ export default function EditableRow({
   }
 
   return (
-    <Tag className={`${className} ${borrando ? styles.borrando : ""}`}>
+    <Tag className={cx(className, borrando && styles.borrando)}>
       {children}
       <div className={styles.actions}>
         {editForm && (
@@ -71,7 +72,7 @@ export default function EditableRow({
         {deleteUrl && (
           <button
             type="button"
-            className={`${styles.iconBtn} ${styles.danger}`}
+            className={cx(styles.iconBtn, styles.danger)}
             onClick={handleDelete}
             disabled={borrando}
             aria-label="Borrar"

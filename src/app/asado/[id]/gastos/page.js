@@ -1,10 +1,10 @@
-import { notFound } from "next/navigation";
-import EditableRow from "@/components/EditableRow";
 import GastosForm from "./GastosForm";
-import styles from "./page.module.css";
 import { calcularDeudas } from "@/lib/gastos";
+import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
+import { Avatar, Row, RowInfo, Section } from "@/components/ui";
+import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
@@ -17,10 +17,6 @@ export default async function Page({ params }) {
   const dataGastos = await responseGastos.json();
   const dataAsado = await responseAsado.json();
 
-  if (dataAsado.error) {
-    notFound();
-  }
-
   const { transacciones } = calcularDeudas(
     dataGastos.expenses,
     dataAsado.participantes,
@@ -32,23 +28,19 @@ export default async function Page({ params }) {
 
       <div className={styles.content}>
         <div className={styles.grid}>
-          <div className={styles.gridLeft}>
-            <div className={styles.section}>
+          <div>
+            <Section>
               <GastosForm id={id} participantes={dataAsado.participantes} />
-            </div>
+            </Section>
 
-            <div className={styles.section}>
-              <div className={styles.sectionHeader}>
-                <span className={styles.sectionTitle}>Gastos cargados</span>
-                <span className={styles.sectionMeta}>
-                  Total: €{dataGastos.summary.totalCost}
-                </span>
-              </div>
+            <Section
+              title="Gastos cargados"
+              aside={`Total: €${dataGastos.summary.totalCost}`}
+            >
               {dataGastos.expenses.map((gasto) => (
                 <EditableRow
                   as="div"
                   key={gasto.id}
-                  className={styles.participantRow}
                   deleteUrl={`/api/asados/${id}/gastos/${gasto.id}`}
                   deleteConfirm={`¿Borrar el gasto de ${gasto.quien} (€${gasto.monto})?`}
                   editForm={
@@ -59,41 +51,23 @@ export default async function Page({ params }) {
                     />
                   }
                 >
-                  <div className={styles.avatar}>
-                    {gasto.quien.charAt(0).toUpperCase()}
-                  </div>
-                  <div className={styles.itemInfo}>
-                    <span className={styles.participantName}>
-                      {gasto.quien}
-                    </span>
-                    <span className={styles.sectionMeta}>
-                      {gasto.descripcion}
-                    </span>
-                  </div>
+                  <Avatar name={gasto.quien} />
+                  <RowInfo title={gasto.quien} meta={gasto.descripcion} />
                   <span className={styles.amount}>€{gasto.monto}</span>
                 </EditableRow>
               ))}
-            </div>
+            </Section>
           </div>
 
-          <div className={styles.gridRight}>
-            <div className={styles.section}>
-              <div className={styles.sectionHeader}>
-                <span className={styles.sectionTitle}>
-                  Quién le debe a quién
-                </span>
-              </div>
-              {transacciones.map((t, index) => (
-                <div key={index} className={styles.participantRow}>
-                  <div className={styles.itemInfo}>
-                    <span className={styles.participantName}>
-                      {t.de} → {t.para}
-                    </span>
-                  </div>
+          <div>
+            <Section title="Quién le debe a quién">
+              {transacciones.map((t) => (
+                <Row as="div" key={`${t.de}-${t.para}`}>
+                  <RowInfo title={`${t.de} → ${t.para}`} />
                   <ChipByState state="warning" label={`€${t.monto}`} />
-                </div>
+                </Row>
               ))}
-            </div>
+            </Section>
           </div>
         </div>
       </div>

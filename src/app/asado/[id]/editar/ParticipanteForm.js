@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { enviarJson } from "@/lib/enviar";
 import { useEditRow } from "@/components/EditableRow";
+import { Button, FormError, Input } from "@/components/ui";
 import styles from "./form.module.css";
 
 export default function ParticipanteForm({ id, participante }) {
@@ -43,8 +44,7 @@ export default function ParticipanteForm({ id, participante }) {
   return (
     <form className={styles.inline} onSubmit={handleSubmit}>
       <div className={styles.inlineRow}>
-        <input
-          className={styles.input}
+        <Input
           required
           maxLength={120}
           value={nombre}
@@ -53,24 +53,19 @@ export default function ParticipanteForm({ id, participante }) {
           autoFocus={!!participante}
         />
         {editRow && (
-          <button
-            type="button"
-            className={styles.btnSecondary}
+          <Button
+            variant="secondary"
             onClick={editRow.close}
             disabled={guardando}
           >
             Cancelar
-          </button>
+          </Button>
         )}
-        <button
-          type="submit"
-          className={styles.btnSecondary}
-          disabled={guardando}
-        >
+        <Button variant="secondary" type="submit" disabled={guardando}>
           {participante ? "Guardar" : "+ Agregar"}
-        </button>
+        </Button>
       </div>
-      {error && <p className={styles.error}>{error}</p>}
+      <FormError>{error}</FormError>
     </form>
   );
 }

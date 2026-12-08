@@ -26,7 +26,9 @@ await sql.begin(async (tx) => {
          WHERE ${col} IS NOT NULL AND ${col} <> regexp_replace(btrim(${col}), '[[:space:]]+', ' ', 'g')`,
       );
       for (const f of filas) {
-        console.log(`  ${tabla}.${col}: ${JSON.stringify(f.antes)} → ${JSON.stringify(f.despues)}`);
+        console.log(
+          `  ${tabla}.${col}: ${JSON.stringify(f.antes)} → ${JSON.stringify(f.despues)}`,
+        );
       }
       if (aplicar && filas.length > 0) {
         await tx.unsafe(
@@ -62,7 +64,11 @@ await sql.begin(async (tx) => {
     }
   }
 
-  console.log(aplicar ? "\nCambios aplicados." : "\nSolo vista previa. Corré con --aplicar para guardar.");
+  console.log(
+    aplicar
+      ? "\nCambios aplicados."
+      : "\nSolo vista previa. Corré con --aplicar para guardar.",
+  );
 });
 
 await sql.end();

@@ -20,14 +20,11 @@ export default function ItemEstadoSelect({ asadoId, itemId, estado }) {
     setError(false);
 
     try {
-      const response = await fetch(
-        `/api/asados/${asadoId}/items/${itemId}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ estado: nuevoEstado }),
-        },
-      );
+      const response = await fetch(`/api/asados/${asadoId}/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: nuevoEstado }),
+      });
       if (!response.ok) throw new Error();
       router.refresh();
     } catch {

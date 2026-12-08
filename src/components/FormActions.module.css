@@ -9,47 +9,6 @@
   gap: 10px;
 }
 
-.btnPrimary {
+.submit {
   flex: 1;
-  padding: 12px 20px;
-  background: var(--ember);
-  border: none;
-  border-radius: 10px;
-  color: #fff;
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.btnPrimary:hover {
-  opacity: 0.88;
-}
-
-.btnSecondary {
-  padding: 12px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border2);
-  border-radius: 10px;
-  color: var(--text2);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btnSecondary:hover {
-  border-color: var(--ember);
-  color: var(--ember);
-}
-
-.btnPrimary:disabled,
-.btnSecondary:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.error {
-  font-size: var(--text-sm);
-  color: var(--red);
 }

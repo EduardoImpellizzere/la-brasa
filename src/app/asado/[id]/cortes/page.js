@@ -6,7 +6,7 @@ import { TIPOS_COCINA, GUIA } from "@/lib/guiaCortes";
 import { Lightbulb } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 
-export default function Page(params) {
+export default function Page() {
   const [tipoCocina, setTipoCocina] = useState(TIPOS_COCINA[0].value);
 
   return (

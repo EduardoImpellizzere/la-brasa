@@ -1,21 +1,25 @@
 import { ESTADOS_ITEM, ROLES_TRANSPORTE } from "@/lib/opciones";
 import { formatearFecha, esFechaPasada } from "@/lib/fecha";
 import { calcularCarne } from "@/lib/calculadora";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import styles from "./page.module.css";
 import { Calendar, MapPin, Clock, House } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
+import {
+  Avatar,
+  Chip,
+  Empty,
+  List,
+  Meta,
+  Row,
+  RowInfo,
+  Section,
+  TextLink,
+} from "@/components/ui";
+import { CHIP_POR_ROL } from "./transporte/roles";
 
 const MAX_ASIGNACIONES = 5;
-
-const ROLE_STYLES = {
-  conductor: styles.chipOk,
-  pasajero_necesita: styles.chipWarn,
-  pasajero_flexible: styles.chipPending,
-  independiente: styles.chipPending,
-};
 
 function eyebrowSegunEstado(asado) {
   if (asado.estado === "cancelado") return "Asado cancelado";
@@ -126,17 +130,14 @@ export default async function Page({ params }) {
       </div>
 
       <div className={styles.content}>
-        <div className={styles.contentLeft}>
-          <div className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <span className={styles.sectionTitle}>Progreso general</span>
-              <span className={styles.sectionMeta}>
-                {itemsConfirmados} de {totalItems} items listos
-              </span>
-            </div>
+        <div>
+          <Section
+            title="Progreso general"
+            aside={`${itemsConfirmados} de ${totalItems} items listos`}
+          >
             <div className={styles.progressRow}>
-              <span className={styles.sectionMeta}>Items confirmados</span>
-              <span className={styles.sectionMeta}>{progreso}%</span>
+              <Meta>Items confirmados</Meta>
+              <Meta>{progreso}%</Meta>
             </div>
             <div className={styles.progressTrack}>
               <div
@@ -153,88 +154,69 @@ export default async function Page({ params }) {
                 />
               ))}
             </div>
-          </div>
+          </Section>
 
-          <div className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionTitle}>Asignaciones</div>
-              <Link className={styles.sectionLink} href={`/asado/${id}/items`}>
+          <Section
+            title="Asignaciones"
+            aside={
+              <TextLink href={`/asado/${id}/items`}>
                 {totalItems > MAX_ASIGNACIONES
                   ? `Ver todo (${totalItems})`
                   : totalItems > 0
                     ? "Ver todo"
                     : "Agregar items"}
-              </Link>
-            </div>
+              </TextLink>
+            }
+          >
             {totalItems === 0 ? (
-              <p className={styles.empty}>Todavía no hay items cargados.</p>
+              <Empty>Todavía no hay items cargados.</Empty>
             ) : (
-              <ul className={styles.participantList}>
+              <List>
                 {dataItems.slice(0, MAX_ASIGNACIONES).map((item) => (
-                  <li key={item.id} className={styles.participantRow}>
-                    <div className={styles.itemInfo}>
-                      <span className={styles.participantName}>
-                        {item.nombre}
-                      </span>
-                      <span className={styles.sectionMeta}>
-                        {item.quien || "Sin asignar"}
-                      </span>
-                    </div>
-
+                  <Row key={item.id}>
+                    <RowInfo
+                      title={item.nombre}
+                      meta={item.quien || "Sin asignar"}
+                    />
                     <ChipByState
                       state={item.estado}
                       label={
                         ESTADOS_ITEM.find((e) => e.value === item.estado)?.label
                       }
                     />
-                  </li>
+                  </Row>
                 ))}
-              </ul>
+              </List>
             )}
-          </div>
+          </Section>
         </div>
 
-        <div className={styles.contentRight}>
-          <div className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionTitle}>Ubicación</div>
-              {mapsUrl ? (
-                <a
-                  className={styles.sectionLink}
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+        <div>
+          <Section
+            title="Ubicación"
+            aside={
+              mapsUrl ? (
+                <TextLink href={mapsUrl} external>
                   Abrir en Maps
-                </a>
+                </TextLink>
               ) : (
-                <Link
-                  className={styles.sectionLink}
-                  href={`/asado/${id}/editar`}
-                >
-                  Agregar lugar
-                </Link>
-              )}
-            </div>
-            <div className={styles.locationRow}>
-              <div className={styles.sectionMeta}>
-                <House size={10} /> {lugar || "Sin lugar definido"}
-              </div>
-            </div>
-          </div>
+                <TextLink href={`/asado/${id}/editar`}>Agregar lugar</TextLink>
+              )
+            }
+          >
+            <Meta as="div">
+              <House size={10} /> {lugar || "Sin lugar definido"}
+            </Meta>
+          </Section>
 
-          <div className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionTitle}>Participantes</div>
-              <Link className={styles.sectionLink} href={`/asado/${id}/editar`}>
-                + Agregar
-              </Link>
-            </div>
-
+          <Section
+            title="Participantes"
+            aside={<TextLink href={`/asado/${id}/editar`}>+ Agregar</TextLink>}
+          >
             {totalPersonas === 0 ? (
-              <p className={styles.empty}>Todavía no hay nadie anotado.</p>
+              <Empty>Todavía no hay nadie anotado.</Empty>
             ) : (
-              <ul className={styles.participantList}>
+              <List>
                 {dataAsado.participantes.map((person, index) => {
                   const lleva = dataItems
                     .filter((item) => item.quien === person)
@@ -244,38 +226,31 @@ export default async function Page({ params }) {
                   );
 
                   return (
-                    <li
-                      key={`${person}-${index}`}
-                      className={styles.participantRow}
-                    >
-                      <div className={styles.avatar}>
-                        {person.charAt(0).toUpperCase()}
-                      </div>
-                      <div className={styles.itemInfo}>
-                        <span className={styles.participantName}>{person}</span>
-                        <span className={styles.sectionMeta}>
-                          {lleva.length > 0
+                    <Row key={`${person}-${index}`}>
+                      <Avatar name={person} />
+                      <RowInfo
+                        title={person}
+                        meta={
+                          lleva.length > 0
                             ? `Lleva: ${lleva.join(", ")}`
-                            : "Todavía no lleva nada"}
-                        </span>
-                      </div>
+                            : "Todavía no lleva nada"
+                        }
+                      />
                       {transporte && (
-                        <span
-                          className={`${styles.chip} ${ROLE_STYLES[transporte.rol]}`}
-                        >
+                        <Chip variant={CHIP_POR_ROL[transporte.rol]}>
                           {
                             ROLES_TRANSPORTE.find(
                               (r) => r.value === transporte.rol,
                             )?.label
                           }
-                        </span>
+                        </Chip>
                       )}
-                    </li>
+                    </Row>
                   );
                 })}
-              </ul>
+              </List>
             )}
-          </div>
+          </Section>
         </div>
       </div>
     </>

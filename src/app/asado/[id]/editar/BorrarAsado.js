@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { enviarJson } from "@/lib/enviar";
+import { Button, FormError } from "@/components/ui";
 import styles from "./form.module.css";
 
 export default function BorrarAsado({ id, nombre }) {
@@ -29,15 +30,10 @@ export default function BorrarAsado({ id, nombre }) {
 
   return (
     <div className={styles.dangerActions}>
-      <button
-        type="button"
-        className={styles.btnDanger}
-        onClick={handleClick}
-        disabled={borrando}
-      >
+      <Button variant="danger" onClick={handleClick} disabled={borrando}>
         {borrando ? "Borrando…" : "Borrar asado"}
-      </button>
-      {error && <p className={styles.error}>{error}</p>}
+      </Button>
+      <FormError>{error}</FormError>
     </div>
   );
 }

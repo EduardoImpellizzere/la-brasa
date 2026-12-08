@@ -6,7 +6,7 @@ import { ROLES_TRANSPORTE, TIPOS_TRANSPORTE } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import { useEditRow } from "@/components/EditableRow";
 import FormActions from "@/components/FormActions";
-import styles from "./TransporteForm.module.css";
+import { Field, Form, Input, Notice, Select } from "@/components/ui";
 
 function formInicial(registro, participantes) {
   return {
@@ -51,34 +51,25 @@ export default function TransporteForm({ id, participantes = [], registro }) {
 
   if (participantes.length === 0) {
     return (
-      <p className={styles.aviso}>
+      <Notice>
         Para organizar el transporte primero agregá participantes en{" "}
         <a href={`/asado/${id}/editar`}>Editar asado</a>.
-      </p>
+      </Notice>
     );
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.field}>
-        <div className={styles.label}>Quien:</div>
-        <select
-          className={styles.select}
+    <Form onSubmit={handleSubmit}>
+      <Field label="Quien:">
+        <Select
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-        >
-          {participantes.map((nombre) => (
-            <option key={nombre} value={nombre}>
-              {nombre}
-            </option>
-          ))}
-        </select>
-      </div>
+          options={participantes}
+        />
+      </Field>
 
-      <div className={styles.field}>
-        <div className={styles.label}>Rol:</div>
-        <select
-          className={styles.select}
+      <Field label="Rol:">
+        <Select
           value={form.rol}
           onChange={(e) =>
             setForm({
@@ -88,38 +79,24 @@ export default function TransporteForm({ id, participantes = [], registro }) {
               lugaresDisponibles: 0,
             })
           }
-        >
-          {ROLES_TRANSPORTE.map((rol) => (
-            <option key={rol.value} value={rol.value}>
-              {rol.label}
-            </option>
-          ))}
-        </select>
-      </div>
+          options={ROLES_TRANSPORTE}
+        />
+      </Field>
 
       {form.rol === "conductor" && (
         <>
-          <div className={styles.field}>
-            <div className={styles.label}>Tipo de transporte:</div>
-            <select
-              className={styles.select}
+          <Field label="Tipo de transporte:">
+            <Select
               value={form.tipoTransporte}
               onChange={(e) =>
                 setForm({ ...form, tipoTransporte: e.target.value })
               }
-            >
-              {TIPOS_TRANSPORTE.map((tipoTransporte) => (
-                <option key={tipoTransporte.value} value={tipoTransporte.value}>
-                  {tipoTransporte.label}
-                </option>
-              ))}
-            </select>
-          </div>
+              options={TIPOS_TRANSPORTE}
+            />
+          </Field>
 
-          <div className={styles.field}>
-            <div className={styles.label}>Lugares disponibles:</div>
-            <input
-              className={styles.input}
+          <Field label="Lugares disponibles:">
+            <Input
               type="number"
               required
               min="0"
@@ -130,11 +107,11 @@ export default function TransporteForm({ id, participantes = [], registro }) {
                 setForm({ ...form, lugaresDisponibles: Number(e.target.value) })
               }
             />
-          </div>
+          </Field>
         </>
       )}
 
       <FormActions guardando={guardando} error={error} />
-    </form>
+    </Form>
   );
 }

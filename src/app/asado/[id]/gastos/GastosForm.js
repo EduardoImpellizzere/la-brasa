@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { enviarJson } from "@/lib/enviar";
 import { useEditRow } from "@/components/EditableRow";
 import FormActions from "@/components/FormActions";
-import styles from "./GastosForm.module.css";
+import { Field, Form, Input, Notice, Select } from "@/components/ui";
 
 function formInicial(gasto, participantes) {
   return {
@@ -51,34 +51,25 @@ export default function GastosForm({ id, participantes = [], gasto }) {
 
   if (participantes.length === 0) {
     return (
-      <p className={styles.aviso}>
+      <Notice>
         Para cargar gastos primero agregá participantes en{" "}
         <a href={`/asado/${id}/editar`}>Editar asado</a>.
-      </p>
+      </Notice>
     );
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.field}>
-        <label className={styles.label}>Quien:</label>
-        <select
-          className={styles.select}
+    <Form onSubmit={handleSubmit}>
+      <Field label="Quien:">
+        <Select
           value={form.quien}
           onChange={(e) => setForm({ ...form, quien: e.target.value })}
-        >
-          {participantes.map((nombre) => (
-            <option key={nombre} value={nombre}>
-              {nombre}
-            </option>
-          ))}
-        </select>
-      </div>
+          options={participantes}
+        />
+      </Field>
 
-      <div className={styles.field}>
-        <label className={styles.label}>Cuanto:</label>
-        <input
-          className={styles.input}
+      <Field label="Cuanto:">
+        <Input
           type="number"
           required
           min="0.01"
@@ -87,20 +78,18 @@ export default function GastosForm({ id, participantes = [], gasto }) {
           value={form.monto}
           onChange={(e) => setForm({ ...form, monto: e.target.value })}
         />
-      </div>
+      </Field>
 
-      <div className={styles.field}>
-        <label className={styles.label}>En que?</label>
-        <input
-          className={styles.input}
+      <Field label="En que?">
+        <Input
           maxLength={120}
           placeholder="Ej: Carne"
           value={form.descripcion}
           onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
         />
-      </div>
+      </Field>
 
       <FormActions guardando={guardando} error={error} />
-    </form>
+    </Form>
   );
 }

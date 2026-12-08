@@ -6,7 +6,8 @@ import { X } from "lucide-react";
 import { ESTADOS_ASADO } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import FormActions from "@/components/FormActions";
-import styles from "./page.module.css";
+import { Button, Field, FieldRow, Form, Input, Select } from "@/components/ui";
+import styles from "./NuevoAsadoForm.module.css";
 
 export default function NuevoAsadoForm() {
   const [form, setForm] = useState({
@@ -57,70 +58,52 @@ export default function NuevoAsadoForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.field}>
-        <label className={styles.label}>¿Cual es la ocasión?</label>
-        <input
-          className={styles.input}
+    <Form onSubmit={handleSubmit}>
+      <Field label="¿Cual es la ocasión?">
+        <Input
           required
           maxLength={120}
           placeholder="Ej: Cumple de Juan"
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
         />
-      </div>
+      </Field>
 
-      <div className={styles.fieldRow}>
-        <div className={styles.field}>
-          <label className={styles.label}>Fecha:</label>
-          <input
-            className={styles.input}
+      <FieldRow>
+        <Field label="Fecha:">
+          <Input
             type="date"
             value={form.fecha}
             onChange={(e) => setForm({ ...form, fecha: e.target.value })}
           />
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label}>Hora:</label>
-          <input
-            className={styles.input}
+        </Field>
+        <Field label="Hora:">
+          <Input
             type="time"
             value={form.hora}
             onChange={(e) => setForm({ ...form, hora: e.target.value })}
           />
-        </div>
-      </div>
+        </Field>
+      </FieldRow>
 
-      <div className={styles.field}>
-        <label className={styles.label}>Lugar:</label>
-        <input
-          className={styles.input}
+      <Field label="Lugar:">
+        <Input
           value={form.lugar}
           onChange={(e) => setForm({ ...form, lugar: e.target.value })}
         />
-      </div>
+      </Field>
 
-      <div className={styles.field}>
-        <label className={styles.label}>Estado:</label>
-        <select
-          className={styles.select}
+      <Field label="Estado:">
+        <Select
           value={form.estado}
           onChange={(e) => setForm({ ...form, estado: e.target.value })}
-        >
-          {ESTADOS_ASADO.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </div>
+          options={ESTADOS_ASADO}
+        />
+      </Field>
 
-      <div className={styles.field}>
-        <label className={styles.label}>¿Quienes van?</label>
+      <Field label="¿Quienes van?">
         <div className={styles.participantRow}>
-          <input
-            className={styles.input}
+          <Input
             maxLength={120}
             placeholder="Nombre y Enter"
             value={newParticipant}
@@ -132,13 +115,9 @@ export default function NuevoAsadoForm() {
               }
             }}
           />
-          <button
-            className={styles.btnSecondary}
-            type="button"
-            onClick={handleAddParticipant}
-          >
+          <Button variant="secondary" onClick={handleAddParticipant}>
             + Agregar
-          </button>
+          </Button>
         </div>
         <ul className={styles.participantList}>
           {form.participantes.map((person) => (
@@ -155,13 +134,13 @@ export default function NuevoAsadoForm() {
             </li>
           ))}
         </ul>
-      </div>
+      </Field>
 
       <FormActions
         guardando={guardando}
         error={error}
         submitLabel="Crear asado"
       />
-    </form>
+    </Form>
   );
 }

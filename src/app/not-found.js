@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Button } from "@/components/ui";
 import styles from "./not-found.module.css";
 
 export default function NotFound() {
@@ -10,9 +10,9 @@ export default function NotFound() {
       <p className={styles.text}>
         Puede que el link esté mal o que el asado se haya borrado.
       </p>
-      <Link href="/" className={styles.link}>
+      <Button href="/" className={styles.link}>
         Volver a mis asados
-      </Link>
+      </Button>
     </div>
   );
 }

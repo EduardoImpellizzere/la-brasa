@@ -6,7 +6,7 @@ import { ESTADOS_ITEM } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import { useEditRow } from "@/components/EditableRow";
 import FormActions from "@/components/FormActions";
-import styles from "./itemForm.module.css";
+import { Field, Form, Input, Select } from "@/components/ui";
 
 function formInicial(item, participantes) {
   return {
@@ -45,51 +45,34 @@ export default function ItemForm({ id, participantes = [], item }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.field}>
-        <label className={styles.label}>Cosa:</label>
-        <input
-          className={styles.input}
+    <Form onSubmit={handleSubmit}>
+      <Field label="Cosa:">
+        <Input
           required
           maxLength={120}
           placeholder="Ej: Carbón"
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
         />
-      </div>
+      </Field>
 
-      <div className={styles.field}>
-        <label className={styles.label}>Quien:</label>
-        <select
-          className={styles.select}
+      <Field label="Quien:">
+        <Select
           value={form.quien}
           onChange={(e) => setForm({ ...form, quien: e.target.value })}
-        >
-          <option value="">Sin asignar</option>
-          {participantes.map((nombre) => (
-            <option key={nombre} value={nombre}>
-              {nombre}
-            </option>
-          ))}
-        </select>
-      </div>
+          options={[{ value: "", label: "Sin asignar" }, ...participantes]}
+        />
+      </Field>
 
-      <div className={styles.field}>
-        <label className={styles.label}>Estado:</label>
-        <select
-          className={styles.select}
+      <Field label="Estado:">
+        <Select
           value={form.estado}
           onChange={(e) => setForm({ ...form, estado: e.target.value })}
-        >
-          {ESTADOS_ITEM.map((estadoItem) => (
-            <option key={estadoItem.value} value={estadoItem.value}>
-              {estadoItem.label}
-            </option>
-          ))}
-        </select>
-      </div>
+          options={ESTADOS_ITEM}
+        />
+      </Field>
 
       <FormActions guardando={guardando} error={error} />
-    </form>
+    </Form>
   );
 }
