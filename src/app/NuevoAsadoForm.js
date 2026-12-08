@@ -7,6 +7,7 @@ import { ESTADOS_ASADO } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import FormActions from "@/components/FormActions";
 import TipoJuntadaPicker from "@/components/TipoJuntadaPicker";
+import LugarCampos from "@/components/LugarCampos";
 import { Button, Field, FieldRow, Form, Input, Select } from "@/components/ui";
 import styles from "./NuevoAsadoForm.module.css";
 
@@ -17,6 +18,8 @@ export default function NuevoAsadoForm() {
     fecha: "",
     hora: "",
     lugar: "",
+    lugarDetalle: "",
+    direccion: "",
     estado: "planeado",
     participantes: [],
   });
@@ -95,12 +98,10 @@ export default function NuevoAsadoForm() {
         </Field>
       </FieldRow>
 
-      <Field label="Lugar:">
-        <Input
-          value={form.lugar}
-          onChange={(e) => setForm({ ...form, lugar: e.target.value })}
-        />
-      </Field>
+      <LugarCampos
+        valores={form}
+        onChange={(campo, valor) => setForm({ ...form, [campo]: valor })}
+      />
 
       <Field label="Estado:">
         <Select

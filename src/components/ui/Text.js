@@ -29,6 +29,20 @@ export function TextLink({ href, external, className, children }) {
   );
 }
 
+// Igual que TextLink pero para acciones que no navegan (ej. "Editar" en una
+// tarjeta)
+export function TextButton({ className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      className={cx(styles.link, styles.boton, className)}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
 // Mensaje cuando una lista o un formulario no tiene nada para mostrar
 export function Empty({ children }) {
   return <p className={styles.empty}>{children}</p>;

@@ -6,6 +6,7 @@ import { ESTADOS_ASADO } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import FormActions from "@/components/FormActions";
 import TipoJuntadaPicker from "@/components/TipoJuntadaPicker";
+import LugarCampos from "@/components/LugarCampos";
 import { Field, FieldRow, Form, Input, Select } from "@/components/ui";
 import styles from "./form.module.css";
 
@@ -16,6 +17,8 @@ export default function AsadoDatosForm({ asado }) {
     fecha: asado.fecha ?? "",
     hora: asado.hora ?? "",
     lugar: asado.lugar ?? "",
+    lugarDetalle: asado.lugar_detalle ?? "",
+    direccion: asado.direccion ?? "",
     estado: asado.estado ?? ESTADOS_ASADO[0].value,
   });
   const [guardando, setGuardando] = useState(false);
@@ -80,12 +83,7 @@ export default function AsadoDatosForm({ asado }) {
         </Field>
       </FieldRow>
 
-      <Field label="Lugar:">
-        <Input
-          value={form.lugar}
-          onChange={(e) => cambiar("lugar", e.target.value)}
-        />
-      </Field>
+      <LugarCampos valores={form} onChange={cambiar} />
 
       <Field label="Estado:">
         <Select

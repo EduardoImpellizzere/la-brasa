@@ -8,6 +8,7 @@ import ChipByState from "@/components/ChipByState";
 import NuevoAsadoForm from "./NuevoAsadoForm";
 import { getAsados } from "@/lib/data";
 import { getTipo } from "@/lib/tipos";
+import { nombreLugar } from "@/lib/lugar";
 import { getUsuario } from "@/lib/acceso";
 import { googleConfigurado } from "@/lib/auth";
 import LoginButton from "@/components/LoginButton";
@@ -37,6 +38,7 @@ function AsadoCard({ asado }) {
   const chipState = asado.estado === "cancelado" ? "warning" : asado.estado;
   const personas = asado.total_participantes;
   const tipo = getTipo(asado.tipo);
+  const lugar = nombreLugar(asado);
 
   return (
     <Link href={`/asado/${asado.id}`} className={styles.asadoCard}>
@@ -60,9 +62,9 @@ function AsadoCard({ asado }) {
           {asado.fecha ? formatearFecha(asado.fecha) : "Sin fecha"}
           {asado.hora && ` · ${asado.hora}hs`}
         </span>
-        {asado.lugar && (
+        {lugar && (
           <span>
-            <MapPin size={12} /> {asado.lugar}
+            <MapPin size={12} /> {lugar}
           </span>
         )}
         <span>

@@ -70,9 +70,10 @@
   gap: 4px;
 }
 
-/* Celu: tarjetas una abajo de otra, cada una en una franja (número a la
-   izquierda, texto a la derecha), y el contenido en una sola columna */
-@media (max-width: 760px) {
+/* Poco espacio (celu, tablet con sidebar, ventana angosta): tarjetas una
+   abajo de otra, cada una en una franja (número a la izquierda, texto a la
+   derecha), y el contenido en una sola columna */
+@container (max-width: 600px) {
   .cards {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -96,6 +97,12 @@
 
   .cardLabel {
     margin-top: 0;
+  }
+
+  /* Sin chip abajo, el texto ocupa las dos filas y queda centrado */
+  .cardLabel:last-child {
+    grid-row: span 2;
+    align-self: center;
   }
 
   .content {

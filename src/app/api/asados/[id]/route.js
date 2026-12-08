@@ -11,7 +11,7 @@ export const GET = ruta(async ({ params: { id } }) => {
 
 export const PATCH = ruta(
   async ({ params: { id }, body }) => {
-    const { datos, error } = validarAsado(body);
+    const { datos, error } = validarAsado(body, true);
     if (error) return errorResponse(error, 400);
 
     const [asado] = await sql`

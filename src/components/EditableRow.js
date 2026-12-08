@@ -6,7 +6,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { cx, rowClassName } from "./ui";
 import styles from "./EditableRow.module.css";
 
-const EditRowContext = createContext(null);
+// También lo usan otras tarjetas editables en el lugar (ej. Ubicación del
+// resumen): con este contexto, FormActions muestra "Cancelar" y lo cierra
+export const EditRowContext = createContext(null);
 
 // Para que un formulario sepa si está editando una fila y pueda cerrarla
 export function useEditRow() {

@@ -9,7 +9,7 @@ import sql from "./db.js";
 const aplicar = process.argv.includes("--aplicar");
 
 const COLUMNAS = {
-  asados: ["nombre", "lugar"],
+  asados: ["nombre", "lugar", "lugar_detalle", "direccion"],
   participantes: ["nombre"],
   items: ["nombre", "quien"],
   gastos: ["quien", "descripcion"],

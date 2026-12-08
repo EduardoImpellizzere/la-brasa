@@ -74,10 +74,22 @@
   padding: 10px 10px 6px;
 }
 
+/* El contenido es un contenedor: las páginas se acomodan según el espacio
+   que tienen (@container), no según el ancho de la pantalla. Así una tablet
+   con sidebar o una ventana angosta se ven bien sin cortes especiales. */
 .main {
   margin-left: 260px;
   flex: 1;
+  min-width: 0;
   padding: 36px 40px;
+  container-type: inline-size;
+}
+
+/* Tablet / ventana angosta: menos margen alrededor del contenido */
+@media (max-width: 1024px) {
+  .main {
+    padding: 28px 24px;
+  }
 }
 
 .cuenta {

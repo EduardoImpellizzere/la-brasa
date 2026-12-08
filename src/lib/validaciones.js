@@ -54,33 +54,77 @@ export function limpiarParticipantes(lista) {
   return resultado;
 }
 
-export function validarAsado(body) {
-  const nombre = textoObligatorio(body.nombre, "la ocasión");
-  if (nombre.error) return nombre;
+const MAX_DIRECCION = 500;
 
-  const fecha = texto(body.fecha);
-  if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
-    return { error: "Fecha inválida" };
+// Dirección escrita o link de Google Maps. Si parece un link tiene que ser
+// http(s) de verdad: se usa como href del botón "Abrir en Maps".
+function validarDireccion(valor) {
+  const limpio = texto(valor);
+  if (limpio.length > MAX_DIRECCION) {
+    return { error: `La dirección es demasiado larga (máx. ${MAX_DIRECCION})` };
   }
-  const hora = texto(body.hora);
-  if (hora && !/^\d{2}:\d{2}$/.test(hora)) {
-    return { error: "Hora inválida" };
+  if (/^https?:\/\//i.test(limpio)) {
+    try {
+      new URL(limpio);
+    } catch {
+      return { error: "El link de la dirección no es válido" };
+    }
   }
-  const estado = body.estado ?? ESTADOS_ASADO[0].value;
-  if (!esOpcion(ESTADOS_ASADO, estado)) return { error: "Estado inválido" };
-  const tipo = body.tipo ?? TIPOS_JUNTADA[0].value;
-  if (!esOpcion(TIPOS_JUNTADA, tipo)) return { error: "Tipo de juntada inválido" };
+  return { valor: limpio };
+}
 
-  return {
-    datos: {
-      nombre: nombre.valor,
-      fecha,
-      hora,
-      lugar: texto(body.lugar).slice(0, MAX_TEXTO),
-      estado,
-      tipo,
-    },
-  };
+// Con parcial = true (PATCH) se valida solo lo que viene, así la tarjeta de
+// ubicación del resumen puede guardar el lugar sin mandar el resto
+export function validarAsado(body, parcial = false) {
+  const datos = {};
+
+  if (presente(body, "nombre", parcial)) {
+    const nombre = textoObligatorio(body.nombre, "la ocasión");
+    if (nombre.error) return nombre;
+    datos.nombre = nombre.valor;
+  }
+  if (presente(body, "fecha", parcial)) {
+    const fecha = texto(body.fecha);
+    if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      return { error: "Fecha inválida" };
+    }
+    datos.fecha = fecha;
+  }
+  if (presente(body, "hora", parcial)) {
+    const hora = texto(body.hora);
+    if (hora && !/^\d{2}:\d{2}$/.test(hora)) {
+      return { error: "Hora inválida" };
+    }
+    datos.hora = hora;
+  }
+  if (presente(body, "estado", parcial)) {
+    const estado = body.estado ?? ESTADOS_ASADO[0].value;
+    if (!esOpcion(ESTADOS_ASADO, estado)) return { error: "Estado inválido" };
+    datos.estado = estado;
+  }
+  if (presente(body, "tipo", parcial)) {
+    const tipo = body.tipo ?? TIPOS_JUNTADA[0].value;
+    if (!esOpcion(TIPOS_JUNTADA, tipo)) {
+      return { error: "Tipo de juntada inválido" };
+    }
+    datos.tipo = tipo;
+  }
+  if (presente(body, "lugar", parcial)) {
+    datos.lugar = texto(body.lugar).slice(0, MAX_TEXTO);
+  }
+  if (presente(body, "lugarDetalle", parcial)) {
+    datos.lugar_detalle = texto(body.lugarDetalle).slice(0, MAX_TEXTO);
+  }
+  if (presente(body, "direccion", parcial)) {
+    const direccion = validarDireccion(body.direccion);
+    if (direccion.error) return direccion;
+    datos.direccion = direccion.valor;
+  }
+
+  if (Object.keys(datos).length === 0) {
+    return { error: "No hay nada para guardar" };
+  }
+  return { datos };
 }
 
 export function validarItem(body, parcial = false) {

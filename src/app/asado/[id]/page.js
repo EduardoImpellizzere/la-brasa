@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { getAsado, getGastos, getItems, getTransporte } from "@/lib/data";
 import { formatearEuros } from "@/lib/moneda";
 import { palabras, tieneCarne } from "@/lib/tipos";
+import { nombreLugar } from "@/lib/lugar";
+import UbicacionCard from "./UbicacionCard";
 import styles from "./page.module.css";
-import { Calendar, MapPin, Clock, House } from "lucide-react";
+import { Calendar, MapPin, Clock } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import {
@@ -22,7 +24,7 @@ import {
 } from "@/components/ui";
 import { CHIP_POR_ROL } from "./transporte/roles";
 
-const MAX_ASIGNACIONES = 5;
+const MAX_ITEMS_RESUMEN = 5;
 
 function eyebrowSegunEstado(asado) {
   const p = palabras(asado);
@@ -56,10 +58,7 @@ export default async function Page({ params }) {
     (t) => t.rol === "pasajero_necesita",
   ).length;
 
-  const lugar = dataAsado.lugar?.trim();
-  const mapsUrl = lugar
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar)}`
-    : null;
+  const lugar = nombreLugar(dataAsado);
 
   const detalles = [
     dataAsado.fecha && (
@@ -161,14 +160,14 @@ export default async function Page({ params }) {
           </Section>
 
           <Section
-            title="Asignaciones"
+            title="Quién lleva qué"
             aside={
               <TextLink href={`/asado/${id}/items`}>
-                {totalItems > MAX_ASIGNACIONES
+                {totalItems > MAX_ITEMS_RESUMEN
                   ? `Ver todo (${totalItems})`
                   : totalItems > 0
                     ? "Ver todo"
-                    : "Agregar items"}
+                    : "+ Agregar"}
               </TextLink>
             }
           >
@@ -176,7 +175,7 @@ export default async function Page({ params }) {
               <Empty>Todavía no hay items cargados.</Empty>
             ) : (
               <List>
-                {dataItems.slice(0, MAX_ASIGNACIONES).map((item) => (
+                {dataItems.slice(0, MAX_ITEMS_RESUMEN).map((item) => (
                   <Row key={item.id}>
                     <RowInfo
                       title={item.nombre}
@@ -196,22 +195,7 @@ export default async function Page({ params }) {
         </div>
 
         <div>
-          <Section
-            title="Ubicación"
-            aside={
-              mapsUrl ? (
-                <TextLink href={mapsUrl} external>
-                  Abrir en Maps
-                </TextLink>
-              ) : esDueno ? (
-                <TextLink href={`/asado/${id}/editar`}>Agregar lugar</TextLink>
-              ) : null
-            }
-          >
-            <Meta as="div">
-              <House size={10} /> {lugar || "Sin lugar definido"}
-            </Meta>
-          </Section>
+          <UbicacionCard asado={dataAsado} puedeEditar={esDueno} />
 
           <Section
             title="Participantes"

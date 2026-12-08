@@ -18,7 +18,8 @@
   color: var(--text);
 }
 
-@media (max-width: 760px) {
+/* Formulario + deudas lado a lado necesitan ~620px; si no, uno abajo del otro */
+@container (max-width: 620px) {
   .grid {
     grid-template-columns: 1fr;
   }
