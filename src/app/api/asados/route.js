@@ -28,7 +28,13 @@ export async function POST(request) {
 
 export async function GET() {
   try {
-    const asados = await sql`SELECT * FROM asados ORDER BY creado_en DESC`;
+    const asados = await sql`
+      SELECT a.*,
+        (SELECT COUNT(*) FROM participantes p WHERE p.asado_id = a.id)::int
+          AS total_participantes
+      FROM asados a
+      ORDER BY a.creado_en DESC
+    `;
     return Response.json(asados, { status: 200 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

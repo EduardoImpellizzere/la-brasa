@@ -27,7 +27,7 @@ export default async function Layout({ children, params }) {
 
         <nav className={styles.nav}>
           <Link className={styles.navLink} href={`/`}>
-            + Nuevo Asado
+            Mis asados
           </Link>
           <span className={styles.navLabel}>Este asado</span>
           <Link className={styles.navLink} href={`/asado/${id}`}>
