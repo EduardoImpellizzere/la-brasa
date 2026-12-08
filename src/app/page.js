@@ -7,6 +7,7 @@ import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import NuevoAsadoForm from "./NuevoAsadoForm";
 import { getAsados } from "@/lib/data";
+import { getTipo } from "@/lib/tipos";
 import { getUsuario } from "@/lib/acceso";
 import { googleConfigurado } from "@/lib/auth";
 import LoginButton from "@/components/LoginButton";
@@ -35,11 +36,17 @@ function AsadoCard({ asado }) {
   const estado = ESTADOS_ASADO.find((e) => e.value === asado.estado);
   const chipState = asado.estado === "cancelado" ? "warning" : asado.estado;
   const personas = asado.total_participantes;
+  const tipo = getTipo(asado.tipo);
 
   return (
     <Link href={`/asado/${asado.id}`} className={styles.asadoCard}>
       <div className={styles.asadoCardHeader}>
-        <span className={styles.asadoNombre}>{asado.nombre}</span>
+        <span className={styles.asadoNombre}>
+          <span className={styles.tipoEmoji} title={tipo.label}>
+            {tipo.emoji}
+          </span>{" "}
+          {asado.nombre}
+        </span>
         <span className={styles.chips}>
           {!asado.es_dueno && (
             <ChipByState state="pendiente" label="Compartido" />
@@ -98,21 +105,21 @@ export default async function Page({ searchParams }) {
     </Notice>
   );
 
-  // Columna derecha: crear asado si está logueado, si no, invitar a entrar
+  // Columna derecha: crear juntada si está logueado, si no, invitar a entrar
   const panel = usuario ? (
     <>
-      <PageHeader eyebrow="Nuevo asado" title="Planificá tu asado" />
+      <PageHeader eyebrow="Nueva juntada" title="Planificá tu juntada" />
       <NuevoAsadoForm />
     </>
   ) : (
     <div className={styles.bienvenida}>
       <PageHeader
-        eyebrow="Organizá tus asados"
+        eyebrow="Organizá tus juntadas"
         title="Quién va, quién lleva qué y quién le debe a quién"
       />
       <p className={styles.bienvenidaTexto}>
-        Entrá con tu cuenta de Google para crear asados y compartirlos con tus
-        amigos. Ellos no necesitan cuenta: les mandás un link y listo.
+        Entrá con tu cuenta de Google para armar asados, cumples o cualquier
+        juntada y compartirlos con tus amigos. Ellos no necesitan cuenta: les mandás un link y listo.
       </p>
       <LoginButton habilitado={googleConfigurado} />
     </div>
@@ -141,8 +148,8 @@ export default async function Page({ searchParams }) {
           <div>
             {avisoInvitacion}
             <PageHeader
-              eyebrow={usuario ? "Tus asados" : "Te compartieron"}
-              title="Elegí un asado"
+              eyebrow={usuario ? "Tus juntadas" : "Te compartieron"}
+              title="Elegí una juntada"
             />
             <ListaAsados titulo="Próximos" asados={proximos} />
             <ListaAsados titulo="Pasados" asados={pasados} />

@@ -6,12 +6,14 @@ import { X } from "lucide-react";
 import { ESTADOS_ASADO } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import FormActions from "@/components/FormActions";
+import TipoJuntadaPicker from "@/components/TipoJuntadaPicker";
 import { Button, Field, FieldRow, Form, Input, Select } from "@/components/ui";
 import styles from "./NuevoAsadoForm.module.css";
 
 export default function NuevoAsadoForm() {
   const [form, setForm] = useState({
     nombre: "",
+    tipo: "asado",
     fecha: "",
     hora: "",
     lugar: "",
@@ -66,6 +68,13 @@ export default function NuevoAsadoForm() {
           placeholder="Ej: Cumple de Juan"
           value={form.nombre}
           onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+        />
+      </Field>
+
+      <Field label="¿Qué tipo de juntada?">
+        <TipoJuntadaPicker
+          value={form.tipo}
+          onChange={(tipo) => setForm({ ...form, tipo })}
         />
       </Field>
 
@@ -139,7 +148,7 @@ export default function NuevoAsadoForm() {
       <FormActions
         guardando={guardando}
         error={error}
-        submitLabel="Crear asado"
+        submitLabel="Crear juntada"
       />
     </Form>
   );

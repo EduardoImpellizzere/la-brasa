@@ -6,7 +6,7 @@ import { enviarJson } from "@/lib/enviar";
 import { Button, FormError, Input, Meta } from "@/components/ui";
 import styles from "./form.module.css";
 
-export default function CompartirLink({ id, link }) {
+export default function CompartirLink({ id, link, el }) {
   const [copiado, setCopiado] = useState(false);
   const [generando, setGenerando] = useState(false);
   const [error, setError] = useState("");
@@ -43,7 +43,7 @@ export default function CompartirLink({ id, link }) {
   return (
     <div className={styles.compartir}>
       <Meta as="p">
-        Con este link tus amigos pueden ver el asado, marcar lo que llevan y
+        Con este link tus amigos pueden ver {el}, marcar lo que llevan y
         cargar gastos y transporte, sin crear una cuenta.
       </Meta>
       <div className={styles.inlineRow}>

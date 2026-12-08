@@ -12,7 +12,7 @@ export const POST = ruta(
     const { valor: nombre, error } = validarNombrePersona(body.nombre);
     if (error) return errorResponse(error, 400);
     if (!(await existeAsado(id))) {
-      return errorResponse("Asado no encontrado", 404);
+      return errorResponse("Juntada no encontrada", 404);
     }
 
     const [repetido] = await sql`

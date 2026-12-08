@@ -8,6 +8,7 @@ import BorrarAsado from "./BorrarAsado";
 import CompartirLink from "./CompartirLink";
 import { getUrlBase } from "@/lib/url";
 import { getAsado, getParticipantes } from "@/lib/data";
+import { palabras } from "@/lib/tipos";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
@@ -20,6 +21,7 @@ export default async function Page({ params }) {
   ]);
   // Solo el dueño edita: para los invitados esta página no existe
   if (!dataAsado || dataAsado.acceso !== "dueno") notFound();
+  const p = palabras(dataAsado);
 
   return (
     <>
@@ -30,6 +32,7 @@ export default async function Page({ params }) {
           <CompartirLink
             id={id}
             link={`${urlBase}/invitacion/${dataAsado.token_compartir}`}
+            el={p.el}
           />
         </Section>
 
@@ -44,15 +47,15 @@ export default async function Page({ params }) {
           <ParticipanteForm id={id} />
 
           <List className={styles.list}>
-            {participantes.map((p) => (
+            {participantes.map((persona) => (
               <EditableRow
-                key={p.id}
-                deleteUrl={`/api/asados/${id}/participantes/${p.id}`}
-                deleteConfirm={`¿Sacar a ${p.nombre} del asado? Sus items quedan sin asignar y se borra su transporte.`}
-                editForm={<ParticipanteForm id={id} participante={p} />}
+                key={persona.id}
+                deleteUrl={`/api/asados/${id}/participantes/${persona.id}`}
+                deleteConfirm={`¿Sacar a ${persona.nombre} de ${p.el}? Sus items quedan sin asignar y se borra su transporte.`}
+                editForm={<ParticipanteForm id={id} participante={persona} />}
               >
-                <Avatar name={p.nombre} />
-                <RowInfo title={p.nombre} />
+                <Avatar name={persona.nombre} />
+                <RowInfo title={persona.nombre} />
               </EditableRow>
             ))}
           </List>
@@ -60,10 +63,10 @@ export default async function Page({ params }) {
 
         <Section title="Zona peligrosa" className={styles.danger}>
           <Meta as="p">
-            Borra el asado con todos sus items, gastos, transporte y
+            Borra {p.el} con todos sus items, gastos, transporte y
             participantes. No se puede deshacer.
           </Meta>
-          <BorrarAsado id={id} nombre={dataAsado.nombre} />
+          <BorrarAsado id={id} nombre={dataAsado.nombre} etiqueta={`Borrar ${p.nombre}`} />
         </Section>
       </div>
     </>

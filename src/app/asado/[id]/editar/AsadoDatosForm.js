@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { ESTADOS_ASADO } from "@/lib/opciones";
 import { enviarJson } from "@/lib/enviar";
 import FormActions from "@/components/FormActions";
+import TipoJuntadaPicker from "@/components/TipoJuntadaPicker";
 import { Field, FieldRow, Form, Input, Select } from "@/components/ui";
 import styles from "./form.module.css";
 
 export default function AsadoDatosForm({ asado }) {
   const [form, setForm] = useState({
     nombre: asado.nombre ?? "",
+    tipo: asado.tipo ?? "asado",
     fecha: asado.fecha ?? "",
     hora: asado.hora ?? "",
     lugar: asado.lugar ?? "",
@@ -51,6 +53,13 @@ export default function AsadoDatosForm({ asado }) {
           placeholder="Ej: Cumple de Juan"
           value={form.nombre}
           onChange={(e) => cambiar("nombre", e.target.value)}
+        />
+      </Field>
+
+      <Field label="¿Qué tipo de juntada?">
+        <TipoJuntadaPicker
+          value={form.tipo}
+          onChange={(tipo) => cambiar("tipo", tipo)}
         />
       </Field>
 

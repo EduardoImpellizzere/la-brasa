@@ -63,3 +63,7 @@ CREATE INDEX IF NOT EXISTS asados_creado_por ON asados (creado_por);
 
 CREATE UNIQUE INDEX IF NOT EXISTS asados_token_compartir_unico
     ON asados (token_compartir);
+
+-- Tipo de juntada: decide qué se muestra (calculadora de carne, cortes...).
+-- Los que ya existían eran todos asados.
+ALTER TABLE asados ADD COLUMN IF NOT EXISTS tipo TEXT NOT NULL DEFAULT 'asado';

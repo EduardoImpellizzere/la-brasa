@@ -6,6 +6,10 @@ carne comprar.
 
 ## Qué se puede hacer
 
+Sirve para cualquier juntada: al crearla se elige el tipo (asado, comida,
+cumpleaños u otra). Lo de carne (kg en el resumen, calculadora y guía de
+cortes) aparece solo en los asados; los tipos se definen en `lib/tipos.js`.
+
 - **Mis asados**: los asados que organizás y los que te compartieron, y
   formulario para crear uno nuevo.
 - **Resumen**: personas, gasto total, kg de carne, progreso de los items,

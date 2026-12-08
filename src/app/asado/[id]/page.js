@@ -4,6 +4,7 @@ import { calcularCarne } from "@/lib/calculadora";
 import { notFound } from "next/navigation";
 import { getAsado, getGastos, getItems, getTransporte } from "@/lib/data";
 import { formatearEuros } from "@/lib/moneda";
+import { palabras, tieneCarne } from "@/lib/tipos";
 import styles from "./page.module.css";
 import { Calendar, MapPin, Clock, House } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -24,9 +25,10 @@ import { CHIP_POR_ROL } from "./transporte/roles";
 const MAX_ASIGNACIONES = 5;
 
 function eyebrowSegunEstado(asado) {
-  if (asado.estado === "cancelado") return "Asado cancelado";
-  if (asado.fecha && esFechaPasada(asado.fecha)) return "Asado pasado";
-  return "Próximo asado";
+  const p = palabras(asado);
+  if (asado.estado === "cancelado") return p.cancelado;
+  if (asado.fecha && esFechaPasada(asado.fecha)) return p.pasado;
+  return p.proximo;
 }
 
 export default async function Page({ params }) {
@@ -116,10 +118,19 @@ export default async function Page({ params }) {
           />
         </div>
 
-        <div className={styles.card}>
-          <div className={styles.cardValue}>{totalKg} kg</div>
-          <div className={styles.cardLabel}>de carne calculados</div>
-        </div>
+        {tieneCarne(dataAsado) ? (
+          <div className={styles.card}>
+            <div className={styles.cardValue}>{totalKg} kg</div>
+            <div className={styles.cardLabel}>de carne calculados</div>
+          </div>
+        ) : (
+          <div className={styles.card}>
+            <div className={styles.cardValue}>
+              {formatearEuros(dataGastos.summary.sharePerPerson)}
+            </div>
+            <div className={styles.cardLabel}>Gasto por persona</div>
+          </div>
+        )}
       </div>
 
       <div className={styles.content}>

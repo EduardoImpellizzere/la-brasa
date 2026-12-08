@@ -5,7 +5,7 @@ import { validarAsado } from "@/lib/validaciones";
 
 export const GET = ruta(async ({ params: { id } }) => {
   const asado = await getAsado(id);
-  if (!asado) return errorResponse("Asado no encontrado", 404);
+  if (!asado) return errorResponse("Juntada no encontrada", 404);
   return Response.json(asado, { status: 200 });
 });
 
@@ -17,7 +17,7 @@ export const PATCH = ruta(
     const [asado] = await sql`
       UPDATE asados SET ${sql(datos)} WHERE id = ${id} RETURNING *
     `;
-    if (!asado) return errorResponse("Asado no encontrado", 404);
+    if (!asado) return errorResponse("Juntada no encontrada", 404);
     return Response.json(asado, { status: 200 });
   },
   { acceso: "dueno" },
@@ -35,7 +35,7 @@ export const DELETE = ruta(
       return asado;
     });
 
-    if (!borrado) return errorResponse("Asado no encontrado", 404);
+    if (!borrado) return errorResponse("Juntada no encontrada", 404);
     return new Response(null, { status: 204 });
   },
   { acceso: "dueno" },

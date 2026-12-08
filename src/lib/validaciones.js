@@ -8,6 +8,7 @@ import {
   ROLES_TRANSPORTE,
   TIPOS_TRANSPORTE,
 } from "./opciones";
+import { TIPOS_JUNTADA } from "./tipos";
 
 const MAX_TEXTO = 120;
 
@@ -67,6 +68,8 @@ export function validarAsado(body) {
   }
   const estado = body.estado ?? ESTADOS_ASADO[0].value;
   if (!esOpcion(ESTADOS_ASADO, estado)) return { error: "Estado inválido" };
+  const tipo = body.tipo ?? TIPOS_JUNTADA[0].value;
+  if (!esOpcion(TIPOS_JUNTADA, tipo)) return { error: "Tipo de juntada inválido" };
 
   return {
     datos: {
@@ -75,6 +78,7 @@ export function validarAsado(body) {
       hora,
       lugar: texto(body.lugar).slice(0, MAX_TEXTO),
       estado,
+      tipo,
     },
   };
 }

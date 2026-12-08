@@ -60,7 +60,7 @@ export function ruta(handler, { acceso = "invitado" } = {}) {
         if (!rol) return errorResponse("No encontrado", 404);
         if (acceso === "dueno" && rol !== "dueno") {
           return errorResponse(
-            "Solo quien organiza el asado puede hacer esto",
+            "Solo quien organiza la juntada puede hacer esto",
             403,
           );
         }

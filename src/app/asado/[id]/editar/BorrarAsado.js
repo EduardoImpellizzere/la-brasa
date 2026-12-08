@@ -6,7 +6,7 @@ import { enviarJson } from "@/lib/enviar";
 import { Button, FormError } from "@/components/ui";
 import styles from "./form.module.css";
 
-export default function BorrarAsado({ id, nombre }) {
+export default function BorrarAsado({ id, nombre, etiqueta }) {
   const [borrando, setBorrando] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -31,7 +31,7 @@ export default function BorrarAsado({ id, nombre }) {
   return (
     <div className={styles.dangerActions}>
       <Button variant="danger" onClick={handleClick} disabled={borrando}>
-        {borrando ? "Borrando…" : "Borrar asado"}
+        {borrando ? "Borrando…" : etiqueta}
       </Button>
       <FormError>{error}</FormError>
     </div>

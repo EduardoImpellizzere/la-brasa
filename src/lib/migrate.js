@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { getMigrations } from "better-auth/db/migration";
-import sql from "./db.js";
+import postgres from "postgres";
 import { auth } from "./auth.js";
 
 // 1) Tablas de Better Auth (user, session, account, verification)
@@ -15,7 +15,12 @@ if (toBeCreated.length || toBeAdded.length) {
   await runMigrations();
 }
 
-// 2) Tablas de la app
+// 2) Tablas de la app. Sin los avisos de Postgres: el schema usa
+// IF NOT EXISTS y cada corrida avisaría "ya existe" por cada tabla.
+const sql = postgres(process.env.POSTGRES_URL, {
+  ssl: "require",
+  onnotice: () => {},
+});
 await sql.unsafe(readFileSync("src/lib/schema.sql", "utf8"));
 console.log("Tablas al día");
 
