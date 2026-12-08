@@ -20,7 +20,8 @@ export async function GET(_, context) {
   const { id } = await context.params;
 
   try {
-    const items = await sql`SELECT * FROM items WHERE asado_id = ${id}`;
+    const items =
+      await sql`SELECT * FROM items WHERE asado_id = ${id} ORDER BY creado_en`;
 
     return Response.json(items, { status: 200 });
   } catch (error) {

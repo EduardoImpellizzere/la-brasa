@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import ItemForm from "./ItemForm";
-import { ESTADOS_ITEM } from "@/lib/opciones";
-import Link from "next/link";
+import ItemEstadoSelect from "./ItemEstadoSelect";
 import styles from "./page.module.css";
 import PageHeader from "@/components/PageHeader";
-import ChipByState from "@/components/ChipByState";
 
 export default async function Page({ params }) {
   const { id } = await params;
@@ -34,19 +32,18 @@ export default async function Page({ params }) {
             <span className={styles.sectionTitle}>Items cargados</span>
           </div>
           <ul className={styles.participantList}>
-            {dataItems.map((item, index) => (
-              <li key={index} className={styles.participantRow}>
+            {dataItems.map((item) => (
+              <li key={item.id} className={styles.participantRow}>
                 <div className={styles.itemInfo}>
                   <span className={styles.participantName}>{item.nombre}</span>
                   <span className={styles.sectionMeta}>{item.quien}</span>
                 </div>
 
-                <ChipByState
-                  key={index}
-                  state={item.estado}
-                  label={
-                    ESTADOS_ITEM.find((e) => e.value === item.estado)?.label
-                  }
+                <ItemEstadoSelect
+                  key={`${item.id}-${item.estado}`}
+                  asadoId={id}
+                  itemId={item.id}
+                  estado={item.estado}
                 />
               </li>
             ))}
