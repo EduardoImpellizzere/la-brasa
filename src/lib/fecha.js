@@ -12,3 +12,10 @@ export function formatearFecha(fecha) {
     )
     .join(" ");
 }
+
+// true si la fecha (YYYY-MM-DD) ya pasó, comparando contra hoy en hora local
+export function esFechaPasada(fecha) {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return new Date(fecha + "T00:00:00") < hoy;
+}
