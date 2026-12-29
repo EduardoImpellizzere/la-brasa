@@ -53,7 +53,7 @@ export default function TransporteForm({ id, participantes = [], registro }) {
     return (
       <Notice>
         Para organizar el transporte primero agregá participantes en{" "}
-        <a href={`/asado/${id}/editar`}>Editar asado</a>.
+        <a href={`/asado/${id}/editar#participantes`}>Editar asado</a>.
       </Notice>
     );
   }

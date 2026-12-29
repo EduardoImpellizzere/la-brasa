@@ -210,7 +210,9 @@ export default async function Page({ params }) {
             title="Participantes"
             aside={
               esDueno ? (
-                <TextLink href={`/asado/${id}/editar`}>+ Agregar</TextLink>
+                <TextLink href={`/asado/${id}/editar#participantes`}>
+                  + Agregar
+                </TextLink>
               ) : null
             }
           >

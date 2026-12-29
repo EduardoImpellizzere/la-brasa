@@ -46,6 +46,7 @@ export default async function Page({ params }) {
         </Section>
 
         <Section
+          id="participantes"
           title="Participantes"
           aside={`${participantes.length} en la lista`}
         >
