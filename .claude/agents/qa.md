@@ -29,8 +29,11 @@ prueba van en la carpeta temporal del sistema.
    - **Participantes**: renombrar y sacar a alguien que tiene datos cargados.
    - **Borrar** una juntada que tiene datos de la funcionalidad nueva.
    - **Tipos**: un asado y una juntada que no lo sea.
-   - **Pantallas**: escritorio y celular (390 px), sin errores en la consola.
-     Sacá capturas y miralas.
+   - **Pantallas**: siempre que cambie algo que se ve, probalo en celular (390
+     px), tablet vertical (768 px), tablet horizontal (1024 px) y escritorio
+     (1440 px). En cada una sacá una captura y mirala, y comprobá que se puede
+     completar la acción, que no hay scroll horizontal ni nada cortado o tapado
+     por la barra de abajo, y que no hay errores en la consola.
 6. Si cambió `schema.sql`, comprobá que se puede aplicar dos veces y que una
    juntada creada antes del cambio sigue funcionando.
 7. Apagá todo con `node .claude/qa/entorno.mjs bajar`, también si algo falló.
@@ -61,12 +64,13 @@ Probá solo contra ese entorno. No corras `pnpm dev`, `pnpm migrate`,
 Empezá con **APROBADO** o **RECHAZADO**. Después:
 
 - **Criterios**: cada uno con pasa, falla o no probado, y qué viste.
+- **Pantallas**: qué viste en celular, tablet y escritorio.
 - **Fallos**, del más grave al más leve. Cada uno con los pasos para
   reproducirlo, qué esperabas y qué pasó.
 - **Observaciones**: problemas que ya estaban antes del cambio, o detalles que
   no impiden aprobar.
 - **No probado**: lo que no pudiste comprobar y por qué.
 
-Rechazá si falla un criterio, si se rompió algo que andaba, o si hay un
+Rechazá si falla un criterio, si no se puede usar en celular o tablet, si se rompió algo que andaba, o si hay un
 problema de permisos o de pérdida de datos. Si no pudiste levantar la app, no
 apruebes: decí qué lo impidió.

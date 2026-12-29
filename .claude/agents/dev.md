@@ -24,6 +24,9 @@ fallos, y lo dejás implementado.
 
 ## Lo que más se rompe en esta app
 
+- **Celular y tablet**: la barra lateral pasa a barra de abajo a los 760 px. En
+  una tablet se sigue viendo y deja poco lugar, así que el contenido se adapta a
+  su propio ancho con `@container`, no al de la pantalla.
 - **Permisos**: cada ruta declara su nivel en `ruta(handler, { acceso })`. El
   que viene por defecto es `"invitado"`, así que una acción solo para quien
   organiza necesita `"dueno"` en la ruta. Esconder el botón no alcanza.
