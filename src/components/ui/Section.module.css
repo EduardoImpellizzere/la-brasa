@@ -4,6 +4,8 @@
   border-radius: 14px;
   padding: 20px 22px;
   margin-bottom: 16px;
+  /* Aire arriba cuando se llega con un link a la sección */
+  scroll-margin-top: 16px;
 }
 
 .header {
