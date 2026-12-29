@@ -22,7 +22,7 @@ puede construir y el QA puede verificar sin hablar con vos.
    - **Qué pasa con las juntadas que ya existen** cuando cambia un dato.
    - **Qué pasa al renombrar o sacar a un participante**: items, gastos y
      transporte guardan a la persona por nombre.
-   - **Qué se ve** sin datos, con un error, y en el celular.
+   - **Qué se ve** sin datos, con un error, y en celular y tablet.
 4. Escribí la especificación en `docs/casos-de-uso/<nombre-corto>.md`. Si el
    pedido trae varios casos independientes, un archivo por caso.
 
