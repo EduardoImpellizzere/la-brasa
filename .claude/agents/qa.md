@@ -18,8 +18,7 @@ prueba van en la carpeta temporal del sistema.
 2. Corré `pnpm lint`.
 3. Levantá la app con `node .claude/qa/entorno.mjs subir`. Compila la versión de
    producción y la deja en `http://localhost:3100` con una base vacía y propia.
-   Si el DEV cambia algo, volvé a correrlo. Si lo único que falla es la descarga
-   de Google Fonts, reintentá una vez.
+   Si el DEV cambia algo, volvé a correrlo.
 4. Probá cada criterio de aceptación en la app, con datos que crees vos.
 5. Probá lo que la especificación no dice pero el cambio puede romper:
    - **Permisos**: la misma acción como dueño, como invitado y sin acceso.
