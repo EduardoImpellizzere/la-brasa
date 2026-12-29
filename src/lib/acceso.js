@@ -1,6 +1,7 @@
 // Quién está mirando y qué puede hacer con cada asado.
 //
 // - dueño: quien creó el asado (logueado con Google). Puede todo.
+//   Las cuentas de ADMIN_EMAILS tienen este acceso en todos los asados.
 // - invitado: abrió el link para compartir (/invitacion/<token>). Queda
 //   guardado en una cookie y puede ver y cargar items, gastos y transporte,
 //   pero no editar datos/participantes ni borrar el asado.
@@ -12,7 +13,7 @@ import sql from "./db";
 import { auth } from "./auth";
 import { esUuid } from "./ids";
 
-export const COOKIE_INVITACIONES = "asados_compartidos";
+const COOKIE_INVITACIONES = "asados_compartidos";
 const MAX_INVITACIONES = 50;
 
 export const getUsuario = cache(async () => {
@@ -45,7 +46,26 @@ export function sumarToken(tokens, nuevo) {
   );
 }
 
-// "dueno", "invitado" o null
+// Guarda la lista en la cookie (solo desde rutas: las páginas no pueden)
+export async function guardarTokens(tokens) {
+  (await cookies()).set(COOKIE_INVITACIONES, JSON.stringify(tokens), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+}
+
+// Administrador: su email, verificado, está en ADMIN_EMAILS (separados por coma)
+function esAdministrador(usuario) {
+  if (!usuario?.email || !usuario.emailVerified) return false;
+  return (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .some((e) => e.trim().toLowerCase() === usuario.email.toLowerCase());
+}
+
+// "dueno" (quien lo creó o un administrador), "invitado" o null
 export const getAcceso = cache(async (asadoId) => {
   if (!esUuid(asadoId)) return null;
 
@@ -56,6 +76,7 @@ export const getAcceso = cache(async (asadoId) => {
 
   const usuario = await getUsuario();
   if (usuario && asado.creado_por === usuario.id) return "dueno";
+  if (esAdministrador(usuario)) return "dueno";
 
   const tokens = await getTokensInvitacion();
   if (tokens.includes(asado.token_compartir)) return "invitado";

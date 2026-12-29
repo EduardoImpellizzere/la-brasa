@@ -31,8 +31,10 @@ export async function leerJson(request) {
 // - body JSON en POST/PATCH (400 si no lo es)
 // - permisos según `acceso`:
 //     "usuario"  → tiene que estar logueado (401 si no)
-//     "invitado" → dueño del asado o invitado por link (404 si no)
-//     "dueno"    → solo el dueño (403 para invitados, 404 para el resto)
+//     "invitado" → dueño del asado, administrador o invitado por link
+//                  (404 si no)
+//     "dueno"    → solo el dueño o un administrador (403 para invitados, 404
+//                  para el resto)
 // - errores inesperados → 500 genérico (y el detalle en el log del server)
 export function ruta(handler, { acceso = "invitado" } = {}) {
   return async (request, context) => {

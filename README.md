@@ -35,12 +35,16 @@ Todo se puede editar y borrar desde la fila correspondiente.
   su navegador y desde ahí ven el asado en *Mis asados*.
 - **Solo quien organiza** puede cambiar los datos y los participantes, borrar
   el asado y generar un link nuevo (el anterior deja de funcionar).
+- **Los administradores** son las cuentas de Google cuyo email está en
+  `ADMIN_EMAILS`: pueden hacer lo mismo que quien organiza en cualquier asado,
+  con el link o directo por su dirección. En *Mis asados* siguen viendo solo
+  los suyos y los que abrieron por link.
 - **Cualquiera con el link** puede ver todo y cargar o editar items, gastos y
   transporte.
 
 Los permisos se chequean en `lib/acceso.js` (`getAcceso` devuelve `"dueno"`,
-`"invitado"` o `null`) y cada ruta de la API declara el nivel que pide en
-`ruta(handler, { acceso })`.
+también para los administradores, `"invitado"` o `null`) y cada ruta de la API
+declara el nivel que pide en `ruta(handler, { acceso })`.
 
 ## Stack
 
@@ -77,13 +81,21 @@ Requisitos: Node 20+ y pnpm.
    (en producción, el mismo camino con el dominio real). Pegar el ID y el
    secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
 
-4. Crear las tablas (se puede correr varias veces, no pisa nada):
+4. Opcional: definir administradores en `ADMIN_EMAILS`, separados por coma.
+   Va solo en `.env.local` y en las variables de entorno del servidor, nunca en
+   el repositorio:
+
+   ```
+   ADMIN_EMAILS=ana@example.com,beto@example.com
+   ```
+
+5. Crear las tablas (se puede correr varias veces, no pisa nada):
 
    ```bash
    pnpm migrate
    ```
 
-5. Levantar el servidor de desarrollo y abrir http://localhost:3000:
+6. Levantar el servidor de desarrollo y abrir http://localhost:3000:
 
    ```bash
    pnpm dev
