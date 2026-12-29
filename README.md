@@ -138,3 +138,18 @@ src/
   sacar a quien tiene gastos cargados.
 - **Montos**: siempre en euros, formateados con `formatearEuros` de
   `lib/moneda.js` (`1.234,50 €`).
+
+## Equipo de agentes
+
+Para trabajar con [Claude Code](https://code.claude.com/docs) hay tres
+sub-agentes en `.claude/agents`, y la conversación principal los orquesta:
+
+| Agente | Qué hace |
+| --- | --- |
+| `po` | Convierte el pedido en una especificación con criterios de aceptación, en `docs/casos-de-uso/` |
+| `dev` | Implementa la especificación siguiendo las convenciones de arriba |
+| `qa` | Prueba cada criterio en la app andando y aprueba o rechaza |
+
+El recorrido completo se inicia con `/caso-de-uso <pedido>`. QA prueba en un
+entorno descartable (`node .claude/qa/entorno.mjs subir`), con su propia base:
+nunca usa la de `.env.local`.
