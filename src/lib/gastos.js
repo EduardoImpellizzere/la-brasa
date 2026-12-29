@@ -1,4 +1,27 @@
-export function calcularDeudas(expenses, participantes) {
+import { grupoDe } from "./grupos";
+
+// Cada grupo se salda como una sola parte: suma los balances ya redondeados de
+// sus integrantes, en centavos enteros para no arrastrar decimales
+function juntarGrupos(balances, grupos) {
+  const partes = new Map();
+  for (const { nombre, balance } of balances) {
+    const grupo = grupoDe(grupos, nombre);
+    // El grupo va por id: alguien podría llamarse igual que un grupo
+    const clave = grupo ? grupo.id : `persona:${nombre}`;
+    const parte = partes.get(clave) ?? {
+      nombre: grupo?.nombre ?? nombre,
+      centavos: 0,
+    };
+    parte.centavos += Math.round(balance * 100);
+    partes.set(clave, parte);
+  }
+  return [...partes.values()].map(({ nombre, centavos }) => ({
+    nombre,
+    balance: centavos / 100,
+  }));
+}
+
+export function calcularDeudas(expenses, participantes, grupos = []) {
   // Gasto total dividido entre todos los participantes
   const cuota = Number(
     (
@@ -19,10 +42,11 @@ export function calcularDeudas(expenses, participantes) {
   }));
 
   // Separar deudores y acreedores
-  const deudores = balances
+  const partes = juntarGrupos(balances, grupos);
+  const deudores = partes
     .filter((b) => b.balance < 0)
     .sort((a, b) => a.balance - b.balance);
-  const acreedores = balances
+  const acreedores = partes
     .filter((b) => b.balance > 0)
     .sort((a, b) => b.balance - a.balance);
 

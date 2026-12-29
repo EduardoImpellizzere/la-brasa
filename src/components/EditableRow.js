@@ -21,6 +21,8 @@ export default function EditableRow({
   children,
   editForm,
   deleteUrl,
+  // Con texto, el botón lo muestra en lugar del tacho (ej. "Deshacer")
+  deleteLabel,
   deleteConfirm = "¿Seguro que querés borrarlo?",
 }) {
   const [editando, setEditando] = useState(false);
@@ -74,13 +76,17 @@ export default function EditableRow({
         {deleteUrl && (
           <button
             type="button"
-            className={cx(styles.iconBtn, styles.danger)}
+            className={cx(
+              styles.iconBtn,
+              styles.danger,
+              deleteLabel && styles.textBtn,
+            )}
             onClick={handleDelete}
             disabled={borrando}
-            aria-label="Borrar"
-            title="Borrar"
+            aria-label={deleteLabel ?? "Borrar"}
+            title={deleteLabel ?? "Borrar"}
           >
-            <Trash2 size={14} />
+            {deleteLabel ?? <Trash2 size={14} />}
           </button>
         )}
       </div>

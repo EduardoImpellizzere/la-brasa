@@ -9,6 +9,7 @@
 import { cache } from "react";
 import { connection } from "next/server";
 import sql from "./db";
+import { armarGrupos } from "./grupos";
 import { esUuid } from "./ids";
 import {
   esAdministrador,
@@ -91,6 +92,16 @@ export const getParticipantes = cache(async (asadoId) => {
     WHERE asado_id = ${asadoId}
     ORDER BY nombre
   `;
+});
+
+// Parejas y grupos de la juntada: [{ id, nombre, integrantes }]
+export const getGrupos = cache(async (asadoId) => {
+  await connection();
+  if (!esUuid(asadoId)) return [];
+  return armarGrupos(await sql`
+    SELECT nombre, grupo_id FROM participantes
+    WHERE asado_id = ${asadoId} AND grupo_id IS NOT NULL
+  `);
 });
 
 export const getItems = cache(async (asadoId) => {
