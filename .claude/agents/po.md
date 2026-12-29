@@ -57,7 +57,8 @@ o componentes los decide el DEV. Solo escribís dentro de `docs/casos-de-uso/`.
 Cada criterio se comprueba mirando la app o su API, y da sí o no. "Que sea
 fácil de usar" no sirve; "se puede cargar desde el celular sin scroll
 horizontal" sí. Incluí los permisos y los casos de error, no solo el camino
-feliz.
+feliz. El largo va con el pedido: un arreglo chico se especifica con cuatro o
+cinco criterios, juntando en uno los que comparten resultado.
 
 ## Dudas
 
