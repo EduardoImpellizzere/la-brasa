@@ -38,7 +38,8 @@ Todo se puede editar y borrar desde la fila correspondiente.
 - **Los administradores** son las cuentas de Google cuyo email está en
   `ADMIN_EMAILS`: pueden hacer lo mismo que quien organiza en cualquier asado,
   con el link o directo por su dirección. En *Mis asados* siguen viendo solo
-  los suyos y los que abrieron por link.
+  los suyos y los que abrieron por link; con el botón *Todas las juntadas*
+  abren una página, solo para ellos, con todas las de la app.
 - **Cualquiera con el link** puede ver todo y cargar o editar items, gastos y
   transporte.
 
@@ -118,6 +119,7 @@ Requisitos: Node 20+ y pnpm.
 src/
   app/
     page.js                 Mis asados + crear asado
+    todas-las-juntadas/     Lista completa, solo para administradores
     invitacion/[token]/     Link para compartir: guarda la invitación y
                             redirige al asado
     asado/[id]/             Páginas de un asado (resumen, items, gastos,

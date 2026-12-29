@@ -58,7 +58,7 @@ export async function guardarTokens(tokens) {
 }
 
 // Administrador: su email, verificado, está en ADMIN_EMAILS (separados por coma)
-function esAdministrador(usuario) {
+export function esAdministrador(usuario) {
   if (!usuario?.email || !usuario.emailVerified) return false;
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",")

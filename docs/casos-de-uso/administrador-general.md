@@ -63,8 +63,9 @@ de quien la creó.
 ## Supuestos
 
 - "Cualquier evento" incluye las juntadas a las que no lo invitaron, pero no se
-  listan: "Mis juntadas" sigue siendo suya y no se llena con las de otros. Para
-  llegar a una hace falta su dirección o su link.
+  listan ahí: "Mis juntadas" sigue siendo suya y no se llena con las de otros.
+  Para encontrarlas está la página de
+  [todas-las-juntadas.md](todas-las-juntadas.md).
 - "Compartido" se mantiene en las que creó otro: indica de quién es la juntada,
   no qué permisos hay.
 - Alcanza con los permisos: no se agrega ninguna marca de "administrador" ni se
@@ -77,7 +78,9 @@ de quien la creó.
 
 ## Fuera de alcance
 
-- Una pantalla para ver todas las juntadas o para nombrar administradores.
+- Una pantalla para ver todas las juntadas: se especifica en
+  [todas-las-juntadas.md](todas-las-juntadas.md).
+- Una pantalla para nombrar administradores.
 - Pasar una juntada a nombre de otra cuenta.
 - Que quien organiza nombre administradores en su propia juntada.
 - Parejas y grupos en los gastos: se especifica aparte.

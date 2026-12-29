@@ -10,7 +10,12 @@ import { cache } from "react";
 import { connection } from "next/server";
 import sql from "./db";
 import { esUuid } from "./ids";
-import { getAcceso, getTokensInvitacion, getUsuario } from "./acceso";
+import {
+  esAdministrador,
+  getAcceso,
+  getTokensInvitacion,
+  getUsuario,
+} from "./acceso";
 
 // Los asados que puede ver quien está mirando: los suyos (si está
 // logueado) y los que le compartieron por link. es_dueno dice cuáles son suyos.
@@ -31,6 +36,22 @@ export const getAsados = cache(async () => {
     FROM asados a
     WHERE (a.creado_por IS NOT NULL AND a.creado_por = ${usuarioId})
        OR a.token_compartir = ANY(${tokens})
+    ORDER BY a.creado_en DESC
+  `;
+});
+
+// Todos los asados de la app, solo para administradores: para el resto, null.
+// Trae las columnas justas, sin el token para compartir ni emails. dueno es
+// null si nadie lo creó con cuenta o si esa cuenta ya no existe.
+export const getTodosLosAsados = cache(async () => {
+  await connection();
+  if (!esAdministrador(await getUsuario())) return null;
+
+  return sql`
+    SELECT a.id, a.nombre, a.tipo, a.fecha, u."name" AS dueno,
+      to_char(a.creado_en, 'YYYY-MM-DD') AS creado_el
+    FROM asados a
+    LEFT JOIN "user" u ON u."id" = a.creado_por
     ORDER BY a.creado_en DESC
   `;
 });
