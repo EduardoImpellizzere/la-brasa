@@ -9,11 +9,11 @@ import NuevoAsadoForm from "./NuevoAsadoForm";
 import { getAsados } from "@/lib/data";
 import { getTipo } from "@/lib/tipos";
 import { nombreLugar } from "@/lib/lugar";
-import { getUsuario } from "@/lib/acceso";
+import { esAdministrador, getUsuario } from "@/lib/acceso";
 import { googleConfigurado } from "@/lib/auth";
 import LoginButton from "@/components/LoginButton";
 import UserMenu from "@/components/UserMenu";
-import { Notice } from "@/components/ui";
+import { Button, Notice } from "@/components/ui";
 import styles from "./page.module.css";
 
 // Próximos (y sin fecha) primero, del más cercano al más lejano;
@@ -144,6 +144,14 @@ export default async function Page({ searchParams }) {
           </div>
         )}
       </header>
+
+      {esAdministrador(usuario) && (
+        <div className={styles.administrador}>
+          <Button variant="secondary" href="/todas-las-juntadas">
+            Todas las juntadas
+          </Button>
+        </div>
+      )}
 
       <div className={hayAsados ? styles.grid : styles.container}>
         {hayAsados && (

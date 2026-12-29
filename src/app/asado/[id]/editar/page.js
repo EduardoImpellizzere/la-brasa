@@ -19,7 +19,8 @@ export default async function Page({ params }) {
     getParticipantes(id),
     getUrlBase(),
   ]);
-  // Solo el dueño edita: para los invitados esta página no existe
+  // Solo editan el dueño y los administradores: para los invitados esta
+  // página no existe
   if (!dataAsado || dataAsado.acceso !== "dueno") notFound();
   const p = palabras(dataAsado);
 
