@@ -53,7 +53,7 @@ export default function GastosForm({ id, participantes = [], gasto }) {
     return (
       <Notice>
         Para cargar gastos primero agregá participantes en{" "}
-        <a href={`/asado/${id}/editar`}>Editar asado</a>.
+        <a href={`/asado/${id}/editar#participantes`}>Editar asado</a>.
       </Notice>
     );
   }
