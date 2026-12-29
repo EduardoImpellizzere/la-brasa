@@ -2,6 +2,7 @@ import sql from "@/lib/db";
 import { errorResponse, ruta } from "@/lib/api";
 import { existeAsado, getGastos } from "@/lib/data";
 import { validarGasto } from "@/lib/validaciones";
+import { buscarPagador } from "./pagador";
 
 export const POST = ruta(async ({ params: { id }, body }) => {
   const { datos, error } = validarGasto(body);
@@ -10,10 +11,16 @@ export const POST = ruta(async ({ params: { id }, body }) => {
     return errorResponse("Juntada no encontrada", 404);
   }
 
-  const [gasto] = await sql`
-    INSERT INTO gastos ${sql({ ...datos, asado_id: id })} RETURNING *
-  `;
-  return Response.json(gasto, { status: 201 });
+  return sql.begin(async (tx) => {
+    const { nombre, respuesta } = await buscarPagador(tx, id, datos.quien);
+    if (respuesta) return respuesta;
+
+    const [gasto] = await tx`
+      INSERT INTO gastos ${tx({ ...datos, quien: nombre, asado_id: id })}
+      RETURNING *
+    `;
+    return Response.json(gasto, { status: 201 });
+  });
 });
 
 export const GET = ruta(async ({ params: { id } }) => {
