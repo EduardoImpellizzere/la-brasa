@@ -22,7 +22,7 @@
 
 **Nombre.** No se escribe: son los integrantes en orden alfabético, "Ana y Leo" o "Ana, Leo y Sofi".
 
-**Gastos.** Se siguen cargando a nombre de la persona que pagó. En "Quién le debe a quién" el grupo aparece como una sola parte, con su nombre; así se ve que da igual a cuál de sus integrantes se le paga. Su saldo es la suma de los saldos de sus integrantes: lo que pagaron entre todos menos una cuota por cada uno.
+**Gastos.** Se siguen cargando a nombre de la persona que pagó, y en la lista se leen a nombre del grupo. En "Quién le debe a quién" el grupo aparece como una sola parte, con su nombre; así se ve que da igual a cuál de sus integrantes se le paga. Su saldo es la suma de los saldos de sus integrantes: lo que pagaron entre todos menos una cuota por cada uno.
 
 **Quién lleva qué.** El item se sigue asignando a una persona. Donde se lee quién lo lleva, si está en un grupo se muestra el nombre del grupo. En la lista de participantes del Resumen, cada integrante muestra los items de todo el grupo.
 
@@ -52,7 +52,7 @@ Salvo que se indique otra cosa, la juntada de ejemplo tiene a Ana, Leo, Juan y S
 - **CA9.** Dada una juntada de Ana, Leo y Juan, con el grupo "Ana y Leo", donde Juan pagó 100 €, entonces se lee "Ana y Leo → Juan 66,66 €": el doble de los 33,33 € que hoy debe cada uno.
 - **CA10.** Dado un grupo cuyo saldo es cero, o una juntada con todos en el mismo grupo, entonces ese grupo no aparece en "Quién le debe a quién".
 - **CA11.** Dada una juntada sin grupos, incluidas todas las que ya existen, entonces "Quién le debe a quién" muestra las mismas filas y montos que antes de este cambio, y no hay que cargar nada para seguir usándola.
-- **CA12.** Dado un grupo, entonces "Gastos cargados" sigue mostrando a la persona que pagó, y "Personas anotadas", "Gasto por persona" y los kg de carne no cambian.
+- **CA12.** Dado un grupo, entonces en "Gastos cargados" cada gasto de un integrante se lee a nombre del grupo, igual que en "Quién lleva qué"; al editarlo, la persona elegida sigue siendo quien pagó. "Personas anotadas", "Gasto por persona" y los kg de carne no cambian.
 - **CA20.** Dado un gasto a nombre de alguien que no es participante, cuando hay grupos, entonces Gastos abre sin error, ningún monto se muestra como "NaN", y ese gasto no se le acredita a ningún grupo. El saldo del grupo sigue siendo la suma de los saldos que hoy tienen sus integrantes.
 
 ### Quién lleva qué

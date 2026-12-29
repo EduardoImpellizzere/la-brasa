@@ -30,10 +30,13 @@ export function grupoDe(grupos, persona) {
   return grupos.find((g) => g.integrantes.includes(persona));
 }
 
-// Quién lleva un item: el grupo de la persona asignada, o la persona sola
+// El grupo de una persona, o la persona sola
+export function nombreConGrupo(grupos, persona) {
+  return grupoDe(grupos, persona)?.nombre ?? persona;
+}
+
 export function nombreQuienLleva(grupos, quien) {
-  if (!quien) return "Sin asignar";
-  return grupoDe(grupos, quien)?.nombre ?? quien;
+  return quien ? nombreConGrupo(grupos, quien) : "Sin asignar";
 }
 
 // Todo lo que cambia grupos empieza por acá: bloquea a los participantes de la
