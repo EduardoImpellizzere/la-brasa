@@ -24,3 +24,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* La lista es angosta en el celu y también en escritorio, al lado de las
+   deudas: por eso mira su propio ancho y no el de la pantalla */
+.gastos {
+  container-type: inline-size;
+}
+
+/* Con un nombre largo (ej. un grupo), el monto y los botones bajan a otro
+   renglón en vez de aplastar el texto. 44px = avatar + espacio */
+@container (max-width: 360px) {
+  .nombreLargo > :nth-child(2) {
+    flex-basis: calc(100% - 44px);
+  }
+
+  .nombreLargo > .amount {
+    margin-left: auto;
+  }
+}

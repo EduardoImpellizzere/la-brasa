@@ -4,10 +4,21 @@ import { calcularDeudas } from "@/lib/gastos";
 import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
-import { Avatar, Row, RowInfo, Section } from "@/components/ui";
+import {
+  Avatar,
+  cx,
+  Row,
+  rowClassName,
+  RowInfo,
+  Section,
+} from "@/components/ui";
 import { getAsado, getGastos, getGrupos } from "@/lib/data";
+import { nombreConGrupo } from "@/lib/grupos";
 import { formatearEuros } from "@/lib/moneda";
 import styles from "./page.module.css";
+
+// Más largo que esto no entra al lado del monto y los botones
+const MAX_NOMBRE_CORTO = 12;
 
 export default async function Page({ params }) {
   const { id } = await params;
@@ -40,27 +51,36 @@ export default async function Page({ params }) {
               title="Gastos cargados"
               aside={`Total: ${formatearEuros(dataGastos.summary.totalCost)}`}
             >
-              {dataGastos.expenses.map((gasto) => (
-                <EditableRow
-                  as="div"
-                  key={gasto.id}
-                  deleteUrl={`/api/asados/${id}/gastos/${gasto.id}`}
-                  deleteConfirm={`¿Borrar el gasto de ${gasto.quien} (${formatearEuros(gasto.monto)})?`}
-                  editForm={
-                    <GastosForm
-                      id={id}
-                      participantes={dataAsado.participantes}
-                      gasto={gasto}
-                    />
-                  }
-                >
-                  <Avatar name={gasto.quien} />
-                  <RowInfo title={gasto.quien} meta={gasto.descripcion} />
-                  <span className={styles.amount}>
-                    {formatearEuros(gasto.monto)}
-                  </span>
-                </EditableRow>
-              ))}
+              <div className={styles.gastos}>
+                {dataGastos.expenses.map((gasto) => {
+                  const pago = nombreConGrupo(grupos, gasto.quien);
+                  return (
+                    <EditableRow
+                      as="div"
+                      key={gasto.id}
+                      className={cx(
+                        rowClassName,
+                        pago.length > MAX_NOMBRE_CORTO && styles.nombreLargo,
+                      )}
+                      deleteUrl={`/api/asados/${id}/gastos/${gasto.id}`}
+                      deleteConfirm={`¿Borrar el gasto de ${pago} (${formatearEuros(gasto.monto)})?`}
+                      editForm={
+                        <GastosForm
+                          id={id}
+                          participantes={dataAsado.participantes}
+                          gasto={gasto}
+                        />
+                      }
+                    >
+                      <Avatar name={pago} />
+                      <RowInfo title={pago} meta={gasto.descripcion} />
+                      <span className={styles.amount}>
+                        {formatearEuros(gasto.monto)}
+                      </span>
+                    </EditableRow>
+                  );
+                })}
+              </div>
             </Section>
           </div>
 
