@@ -9,6 +9,7 @@ import {
   TIPOS_TRANSPORTE,
 } from "./opciones";
 import { TIPOS_JUNTADA } from "./tipos";
+import { esUuid } from "./ids";
 
 const MAX_TEXTO = 120;
 
@@ -52,6 +53,19 @@ export function limpiarParticipantes(lista) {
     }
   }
   return resultado;
+}
+
+// Ids de los participantes que forman un grupo, sin repetir
+export function validarGrupo(body) {
+  const lista = body.participantes;
+  if (!Array.isArray(lista) || !lista.every(esUuid)) {
+    return { error: "Participantes inválidos" };
+  }
+  const participantes = [...new Set(lista.map((id) => id.toLowerCase()))];
+  if (participantes.length < 2) {
+    return { error: "Elegí al menos dos personas para armar un grupo" };
+  }
+  return { datos: { participantes } };
 }
 
 const MAX_DIRECCION = 500;

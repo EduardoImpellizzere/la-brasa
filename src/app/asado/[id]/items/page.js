@@ -4,15 +4,17 @@ import ItemEstadoSelect from "./ItemEstadoSelect";
 import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import { List, RowInfo, Section } from "@/components/ui";
-import { getAsado, getItems } from "@/lib/data";
+import { getAsado, getGrupos, getItems } from "@/lib/data";
+import { nombreQuienLleva } from "@/lib/grupos";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [dataItems, dataAsado] = await Promise.all([
+  const [dataItems, dataAsado, grupos] = await Promise.all([
     getItems(id),
     getAsado(id),
+    getGrupos(id),
   ]);
   if (!dataAsado) notFound();
 
@@ -42,7 +44,7 @@ export default async function Page({ params }) {
               >
                 <RowInfo
                   title={item.nombre}
-                  meta={item.quien || "Sin asignar"}
+                  meta={nombreQuienLleva(grupos, item.quien)}
                 />
                 <ItemEstadoSelect
                   asadoId={id}

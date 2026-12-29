@@ -17,11 +17,12 @@ cortes) aparece solo en los asados; los tipos se definen en `lib/tipos.js`.
 - **Quién lleva qué**: items asignados a cada persona, con estado
   (pendiente, confirmado, comprado) que se cambia desde la lista.
 - **Gastos**: lo que pagó cada uno y el cálculo de deudas con la menor
-  cantidad de transferencias.
+  cantidad de transferencias. Una pareja o grupo se salda como una sola parte.
 - **Transporte**: quién maneja, con cuántos lugares, y quién necesita que
   lo lleven.
 - **Editar y compartir**: link para invitar amigos, datos, participantes
-  (agregar, renombrar, sacar) y borrar el asado completo.
+  (agregar, renombrar, sacar), parejas y grupos que comparten gastos, y
+  borrar el asado completo.
 - **Calculadora** de kg por tipo de asado y **Guía de cortes**.
 
 Todo se puede editar y borrar desde la fila correspondiente.
@@ -121,6 +122,7 @@ src/
     auth.js                 Configuración de Better Auth
     acceso.js               Usuario actual, invitaciones y permisos
     validaciones.js         Reglas de los datos, para crear y editar
+    grupos.js               Parejas y grupos que comparten gastos
     api.js                  Wrapper de rutas: ids, JSON, permisos y errores
     schema.sql              Tablas e índices
 ```
@@ -136,6 +138,9 @@ src/
 - **Participantes**: items, gastos y transporte guardan a la persona por
   nombre. Por eso renombrar a alguien actualiza esas tablas, y no se puede
   sacar a quien tiene gastos cargados.
+- **Grupos**: son los participantes con el mismo `grupo_id`. Todo lo que cambia
+  grupos o saca participantes empieza por `bloquearParticipantes` de
+  `lib/grupos.js`, y un grupo que queda con una sola persona se deshace.
 - **Montos**: siempre en euros, formateados con `formatearEuros` de
   `lib/moneda.js` (`1.234,50 €`).
 

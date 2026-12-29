@@ -76,3 +76,8 @@ ALTER TABLE asados ADD COLUMN IF NOT EXISTS lugar_detalle TEXT;
 ALTER TABLE asados ADD COLUMN IF NOT EXISTS direccion TEXT;
 UPDATE asados SET direccion = lugar
   WHERE direccion IS NULL AND COALESCE(lugar, '') <> '';
+
+-- Parejas y grupos que comparten gastos: los participantes con el mismo
+-- grupo_id forman un grupo. NULL = va por su cuenta, como todos los que ya
+-- existían. Un grupo_id que quedó en una sola persona no cuenta como grupo.
+ALTER TABLE participantes ADD COLUMN IF NOT EXISTS grupo_id UUID;

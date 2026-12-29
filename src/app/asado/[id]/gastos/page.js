@@ -5,22 +5,24 @@ import EditableRow from "@/components/EditableRow";
 import PageHeader from "@/components/PageHeader";
 import ChipByState from "@/components/ChipByState";
 import { Avatar, Row, RowInfo, Section } from "@/components/ui";
-import { getAsado, getGastos } from "@/lib/data";
+import { getAsado, getGastos, getGrupos } from "@/lib/data";
 import { formatearEuros } from "@/lib/moneda";
 import styles from "./page.module.css";
 
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [dataGastos, dataAsado] = await Promise.all([
+  const [dataGastos, dataAsado, grupos] = await Promise.all([
     getGastos(id),
     getAsado(id),
+    getGrupos(id),
   ]);
   if (!dataAsado) notFound();
 
   const { transacciones } = calcularDeudas(
     dataGastos.expenses,
     dataAsado.participantes,
+    grupos,
   );
 
   return (
@@ -64,8 +66,8 @@ export default async function Page({ params }) {
 
           <div>
             <Section title="Quién le debe a quién">
-              {transacciones.map((t) => (
-                <Row as="div" key={`${t.de}-${t.para}`}>
+              {transacciones.map((t, index) => (
+                <Row as="div" key={`${t.de}-${t.para}-${index}`}>
                   <RowInfo title={`${t.de} → ${t.para}`} />
                   <ChipByState
                     state="warning"
