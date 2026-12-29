@@ -4,3 +4,11 @@
   gap: 20px;
   max-width: 680px;
 }
+
+/* Celu: con un nombre largo (ej. un grupo), el estado y los botones bajan a
+   otro renglón en vez de aplastar el texto */
+@media (max-width: 480px) {
+  .nombreLargo > :first-child {
+    flex-basis: 100%;
+  }
+}

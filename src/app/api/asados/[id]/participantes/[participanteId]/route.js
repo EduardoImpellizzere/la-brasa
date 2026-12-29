@@ -1,5 +1,6 @@
 import sql from "@/lib/db";
 import { errorResponse, ruta } from "@/lib/api";
+import { bloquearParticipantes } from "@/lib/grupos";
 import { validarNombrePersona } from "@/lib/validaciones";
 
 // Los items, gastos y transporte guardan al participante por nombre,
@@ -39,10 +40,10 @@ export const PATCH = ruta(
 export const DELETE = ruta(
   async ({ params: { id, participanteId } }) => {
     return sql.begin(async (tx) => {
-      const [actual] = await tx`
-      SELECT nombre FROM participantes
-      WHERE id = ${participanteId} AND asado_id = ${id}
-      `;
+      const participantes = await bloquearParticipantes(tx, id);
+      const actual = participantes.find(
+        (p) => p.id === participanteId.toLowerCase(),
+      );
       if (!actual) return errorResponse("Participante no encontrado", 404);
 
       // Si pagó algo, borrarlo rompe el cálculo de deudas
@@ -59,6 +60,14 @@ export const DELETE = ruta(
       await tx`UPDATE items SET quien = NULL WHERE asado_id = ${id} AND quien = ${actual.nombre}`;
       await tx`DELETE FROM transporte WHERE asado_id = ${id} AND nombre = ${actual.nombre}`;
       await tx`DELETE FROM participantes WHERE id = ${participanteId}`;
+
+      // Con una sola persona ya no hay grupo
+      const quedan = participantes.filter(
+        (p) => p !== actual && p.grupo_id && p.grupo_id === actual.grupo_id,
+      );
+      if (quedan.length === 1) {
+        await tx`UPDATE participantes SET grupo_id = NULL WHERE id = ${quedan[0].id}`;
+      }
 
       return new Response(null, { status: 204 });
     });

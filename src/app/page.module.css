@@ -30,6 +30,10 @@
   max-width: 260px;
 }
 
+.administrador {
+  margin-bottom: 28px;
+}
+
 .chips {
   display: inline-flex;
   gap: 6px;

@@ -9,8 +9,14 @@
 import { cache } from "react";
 import { connection } from "next/server";
 import sql from "./db";
+import { armarGrupos } from "./grupos";
 import { esUuid } from "./ids";
-import { getAcceso, getTokensInvitacion, getUsuario } from "./acceso";
+import {
+  esAdministrador,
+  getAcceso,
+  getTokensInvitacion,
+  getUsuario,
+} from "./acceso";
 
 // Los asados que puede ver quien está mirando: los suyos (si está
 // logueado) y los que le compartieron por link. es_dueno dice cuáles son suyos.
@@ -31,6 +37,22 @@ export const getAsados = cache(async () => {
     FROM asados a
     WHERE (a.creado_por IS NOT NULL AND a.creado_por = ${usuarioId})
        OR a.token_compartir = ANY(${tokens})
+    ORDER BY a.creado_en DESC
+  `;
+});
+
+// Todos los asados de la app, solo para administradores: para el resto, null.
+// Trae las columnas justas, sin el token para compartir ni emails. dueno es
+// null si nadie lo creó con cuenta o si esa cuenta ya no existe.
+export const getTodosLosAsados = cache(async () => {
+  await connection();
+  if (!esAdministrador(await getUsuario())) return null;
+
+  return sql`
+    SELECT a.id, a.nombre, a.tipo, a.fecha, u."name" AS dueno,
+      to_char(a.creado_en, 'YYYY-MM-DD') AS creado_el
+    FROM asados a
+    LEFT JOIN "user" u ON u."id" = a.creado_por
     ORDER BY a.creado_en DESC
   `;
 });
@@ -70,6 +92,16 @@ export const getParticipantes = cache(async (asadoId) => {
     WHERE asado_id = ${asadoId}
     ORDER BY nombre
   `;
+});
+
+// Parejas y grupos de la juntada: [{ id, nombre, integrantes }]
+export const getGrupos = cache(async (asadoId) => {
+  await connection();
+  if (!esUuid(asadoId)) return [];
+  return armarGrupos(await sql`
+    SELECT nombre, grupo_id FROM participantes
+    WHERE asado_id = ${asadoId} AND grupo_id IS NOT NULL
+  `);
 });
 
 export const getItems = cache(async (asadoId) => {

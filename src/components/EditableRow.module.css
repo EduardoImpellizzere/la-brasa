@@ -59,3 +59,11 @@
     height: 40px;
   }
 }
+
+/* Va al final para ganarle al ancho fijo de .iconBtn también en el celu */
+.textBtn {
+  width: auto;
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--text-sm);
+}

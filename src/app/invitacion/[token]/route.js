@@ -1,11 +1,6 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import sql from "@/lib/db";
-import {
-  COOKIE_INVITACIONES,
-  getTokensInvitacion,
-  sumarToken,
-} from "@/lib/acceso";
+import { getTokensInvitacion, guardarTokens, sumarToken } from "@/lib/acceso";
 
 // Link para compartir: guarda el token en una cookie y lleva al asado
 export async function GET(_, context) {
@@ -16,14 +11,7 @@ export async function GET(_, context) {
     : [];
   if (!asado) redirect("/?invitacion=invalida");
 
-  const tokens = sumarToken(await getTokensInvitacion(), token);
-  (await cookies()).set(COOKIE_INVITACIONES, JSON.stringify(tokens), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  await guardarTokens(sumarToken(await getTokensInvitacion(), token));
 
   redirect(`/asado/${asado.id}`);
 }

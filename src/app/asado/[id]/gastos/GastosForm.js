@@ -58,13 +58,20 @@ export default function GastosForm({ id, participantes = [], gasto }) {
     );
   }
 
+  // Un gasto viejo puede estar a nombre de alguien que ya no participa: se
+  // muestra para que se note y se pueda pasar a otra persona
+  const personas =
+    gasto && !participantes.includes(gasto.quien)
+      ? [gasto.quien, ...participantes]
+      : participantes;
+
   return (
     <Form onSubmit={handleSubmit}>
       <Field label="Quien:">
         <Select
           value={form.quien}
           onChange={(e) => setForm({ ...form, quien: e.target.value })}
-          options={participantes}
+          options={personas}
         />
       </Field>
 

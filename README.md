@@ -17,11 +17,12 @@ cortes) aparece solo en los asados; los tipos se definen en `lib/tipos.js`.
 - **Quién lleva qué**: items asignados a cada persona, con estado
   (pendiente, confirmado, comprado) que se cambia desde la lista.
 - **Gastos**: lo que pagó cada uno y el cálculo de deudas con la menor
-  cantidad de transferencias.
+  cantidad de transferencias. Una pareja o grupo se salda como una sola parte.
 - **Transporte**: quién maneja, con cuántos lugares, y quién necesita que
   lo lleven.
 - **Editar y compartir**: link para invitar amigos, datos, participantes
-  (agregar, renombrar, sacar) y borrar el asado completo.
+  (agregar, renombrar, sacar), parejas y grupos que comparten gastos, y
+  borrar el asado completo.
 - **Calculadora** de kg por tipo de asado y **Guía de cortes**.
 
 Todo se puede editar y borrar desde la fila correspondiente.
@@ -35,12 +36,17 @@ Todo se puede editar y borrar desde la fila correspondiente.
   su navegador y desde ahí ven el asado en *Mis asados*.
 - **Solo quien organiza** puede cambiar los datos y los participantes, borrar
   el asado y generar un link nuevo (el anterior deja de funcionar).
+- **Los administradores** son las cuentas de Google cuyo email está en
+  `ADMIN_EMAILS`: pueden hacer lo mismo que quien organiza en cualquier asado,
+  con el link o directo por su dirección. En *Mis asados* siguen viendo solo
+  los suyos y los que abrieron por link; con el botón *Todas las juntadas*
+  abren una página, solo para ellos, con todas las de la app.
 - **Cualquiera con el link** puede ver todo y cargar o editar items, gastos y
   transporte.
 
 Los permisos se chequean en `lib/acceso.js` (`getAcceso` devuelve `"dueno"`,
-`"invitado"` o `null`) y cada ruta de la API declara el nivel que pide en
-`ruta(handler, { acceso })`.
+también para los administradores, `"invitado"` o `null`) y cada ruta de la API
+declara el nivel que pide en `ruta(handler, { acceso })`.
 
 ## Stack
 
@@ -77,13 +83,21 @@ Requisitos: Node 20+ y pnpm.
    (en producción, el mismo camino con el dominio real). Pegar el ID y el
    secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
 
-4. Crear las tablas (se puede correr varias veces, no pisa nada):
+4. Opcional: definir administradores en `ADMIN_EMAILS`, separados por coma.
+   Va solo en `.env.local` y en las variables de entorno del servidor, nunca en
+   el repositorio:
+
+   ```
+   ADMIN_EMAILS=ana@example.com,beto@example.com
+   ```
+
+5. Crear las tablas (se puede correr varias veces, no pisa nada):
 
    ```bash
    pnpm migrate
    ```
 
-5. Levantar el servidor de desarrollo y abrir http://localhost:3000:
+6. Levantar el servidor de desarrollo y abrir http://localhost:3000:
 
    ```bash
    pnpm dev
@@ -106,6 +120,7 @@ Requisitos: Node 20+ y pnpm.
 src/
   app/
     page.js                 Mis asados + crear asado
+    todas-las-juntadas/     Lista completa, solo para administradores
     invitacion/[token]/     Link para compartir: guarda la invitación y
                             redirige al asado
     asado/[id]/             Páginas de un asado (resumen, items, gastos,
@@ -121,6 +136,7 @@ src/
     auth.js                 Configuración de Better Auth
     acceso.js               Usuario actual, invitaciones y permisos
     validaciones.js         Reglas de los datos, para crear y editar
+    grupos.js               Parejas y grupos que comparten gastos
     api.js                  Wrapper de rutas: ids, JSON, permisos y errores
     schema.sql              Tablas e índices
 ```
@@ -136,5 +152,23 @@ src/
 - **Participantes**: items, gastos y transporte guardan a la persona por
   nombre. Por eso renombrar a alguien actualiza esas tablas, y no se puede
   sacar a quien tiene gastos cargados.
+- **Grupos**: son los participantes con el mismo `grupo_id`. Todo lo que cambia
+  grupos o saca participantes empieza por `bloquearParticipantes` de
+  `lib/grupos.js`, y un grupo que queda con una sola persona se deshace.
 - **Montos**: siempre en euros, formateados con `formatearEuros` de
   `lib/moneda.js` (`1.234,50 €`).
+
+## Equipo de agentes
+
+Para trabajar con [Claude Code](https://code.claude.com/docs) hay tres
+sub-agentes en `.claude/agents`, y la conversación principal los orquesta:
+
+| Agente | Qué hace |
+| --- | --- |
+| `po` | Convierte el pedido en una especificación con criterios de aceptación, en `docs/casos-de-uso/` |
+| `dev` | Implementa la especificación siguiendo las convenciones de arriba |
+| `qa` | Prueba cada criterio en la app andando y aprueba o rechaza |
+
+El recorrido completo se inicia con `/caso-de-uso <pedido>`. QA prueba en un
+entorno descartable (`node .claude/qa/entorno.mjs subir`), con su propia base:
+nunca usa la de `.env.local`.

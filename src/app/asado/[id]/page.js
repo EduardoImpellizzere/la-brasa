@@ -2,7 +2,14 @@ import { ESTADOS_ITEM, ROLES_TRANSPORTE } from "@/lib/opciones";
 import { formatearFecha, esFechaPasada } from "@/lib/fecha";
 import { calcularCarne } from "@/lib/calculadora";
 import { notFound } from "next/navigation";
-import { getAsado, getGastos, getItems, getTransporte } from "@/lib/data";
+import {
+  getAsado,
+  getGastos,
+  getGrupos,
+  getItems,
+  getTransporte,
+} from "@/lib/data";
+import { grupoDe, nombreQuienLleva, unirNombres } from "@/lib/grupos";
 import { formatearEuros } from "@/lib/moneda";
 import { palabras, tieneCarne } from "@/lib/tipos";
 import { nombreLugar } from "@/lib/lugar";
@@ -36,12 +43,14 @@ function eyebrowSegunEstado(asado) {
 export default async function Page({ params }) {
   const { id } = await params;
 
-  const [dataAsado, dataGastos, dataItems, dataTransporte] = await Promise.all([
-    getAsado(id),
-    getGastos(id),
-    getItems(id),
-    getTransporte(id),
-  ]);
+  const [dataAsado, dataGastos, dataItems, dataTransporte, grupos] =
+    await Promise.all([
+      getAsado(id),
+      getGastos(id),
+      getItems(id),
+      getTransporte(id),
+      getGrupos(id),
+    ]);
   if (!dataAsado) notFound();
   const esDueno = dataAsado.acceso === "dueno";
 
@@ -179,7 +188,7 @@ export default async function Page({ params }) {
                   <Row key={item.id}>
                     <RowInfo
                       title={item.nombre}
-                      meta={item.quien || "Sin asignar"}
+                      meta={nombreQuienLleva(grupos, item.quien)}
                     />
                     <ChipByState
                       state={item.estado}
@@ -210,8 +219,12 @@ export default async function Page({ params }) {
             ) : (
               <List>
                 {dataAsado.participantes.map((person, index) => {
+                  const integrantes = grupoDe(grupos, person)?.integrantes ?? [
+                    person,
+                  ];
+                  const resto = integrantes.filter((i) => i !== person);
                   const lleva = dataItems
-                    .filter((item) => item.quien === person)
+                    .filter((item) => integrantes.includes(item.quien))
                     .map((item) => item.nombre);
                   const transporte = dataTransporte.find(
                     (t) => t.nombre === person,
@@ -224,7 +237,7 @@ export default async function Page({ params }) {
                         title={person}
                         meta={
                           lleva.length > 0
-                            ? `Lleva: ${lleva.join(", ")}`
+                            ? `Lleva${resto.length > 0 ? ` con ${unirNombres(resto)}` : ""}: ${lleva.join(", ")}`
                             : "Todavía no lleva nada"
                         }
                       />
